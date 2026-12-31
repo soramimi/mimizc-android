@@ -3,10 +3,10 @@ package io.github.soichi11208.zinna.keyboard
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import io.github.soichi11208.zinna.theme.KeyboardTheme
@@ -26,6 +26,8 @@ class QwertyKeyboardView @JvmOverloads constructor(
         set(value) {
             field = value
             applyTheme()
+            refreshPlacement()
+            requestLayout()
             invalidate()
         }
 
@@ -34,22 +36,14 @@ class QwertyKeyboardView @JvmOverloads constructor(
     var layout: KeyboardLayout? = null
         set(value) {
             field = value
-            // A plane switch starts fresh: a shift armed on the symbol page means nothing on the
-            // one being switched to, and leaving it latched is the kind of state users cannot see
-            // the cause of.
+            // A same-size plane switch does not trigger onSizeChanged.
             shift = ShiftState.OFF
-            // Recompute here rather than waiting for onSizeChanged: every plane has the same row
-            // count, so swapping kana → ascii leaves the view exactly the same size and
-            // onSizeChanged never fires. Relying on it left the new layout with no placed keys at
-            // all — a blank keyboard that ignores touches.
             press.cancel()
             cancelRepeat()
             refreshPlacement()
             requestLayout()
             invalidate()
         }
-
-    private data class PlacedKey(val spec: KeySpec, val bounds: RectF)
 
     private var placedKeys: List<PlacedKey> = emptyList()
     private val press = KeyPress()
@@ -73,6 +67,9 @@ class QwertyKeyboardView @JvmOverloads constructor(
         keyPressedPaint.color = theme.keyPressedColor
         modifierPaint.color = theme.modifierKeyColor
         labelPaint.color = theme.labelColor
+        labelPaint.textSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP, theme.labelSizeSp, resources.displayMetrics,
+        )
         // The parent paints the panel — a colour, or the user's background image. Painting it here
         // too would cover that image with an opaque rectangle.
     }
@@ -81,44 +78,17 @@ class QwertyKeyboardView @JvmOverloads constructor(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val rowCount = layout?.rows?.size ?: 4
         val height = (theme.keyHeightDp * resources.displayMetrics.density * rowCount).toInt()
-        setMeasuredDimension(width, height)
+        setMeasuredDimension(width, resolveSize(height, heightMeasureSpec))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        labelPaint.textSize = theme.labelSizeSp * resources.displayMetrics.scaledDensity
         refreshPlacement()
     }
 
     private fun refreshPlacement() {
-        placedKeys = if (width > 0 && height > 0) {
-            computePlacement(width.toFloat(), height.toFloat())
-        } else {
-            emptyList()
-        }
-    }
-
-    private fun computePlacement(width: Float, height: Float): List<PlacedKey> {
-        val current = layout ?: return emptyList()
-        val totalRowWeight = current.rows.sumOf { it.weight.toDouble() }.toFloat()
-        val gap = theme.keyGapDp * resources.displayMetrics.density
-        val placed = mutableListOf<PlacedKey>()
-        var y = 0f
-        for (row in current.rows) {
-            val rowHeight = height * (row.weight / totalRowWeight)
-            val rowWeight = row.totalWeight
-            var x = width * (row.padStart / rowWeight)
-            for (key in row.keys) {
-                val keyWidth = width * (key.weight / rowWeight)
-                placed += PlacedKey(
-                    key,
-                    RectF(x + gap, y + gap, x + keyWidth - gap, y + rowHeight - gap),
-                )
-                x += keyWidth
-            }
-            y += rowHeight
-        }
-        return placed
+        val gapPx = theme.keyGapDp * resources.displayMetrics.density
+        placedKeys = layout?.placeKeys(width, height, gapPx).orEmpty()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -134,9 +104,11 @@ class QwertyKeyboardView @JvmOverloads constructor(
                 placed.spec.style == KeyStyle.CHARACTER -> keyPaint
                 else -> modifierPaint
             }
-            if (paint != null) canvas.drawRoundRect(placed.bounds, radius, radius, paint)
-            val baseline = placed.bounds.centerY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
-            canvas.drawText(shift.labelFor(placed.spec), placed.bounds.centerX(), baseline, labelPaint)
+            if (paint != null) {
+                canvas.drawRoundRect(placed.left, placed.top, placed.right, placed.bottom, radius, radius, paint)
+            }
+            val baseline = placed.centerY - (labelPaint.descent() + labelPaint.ascent()) / 2f
+            canvas.drawText(shift.labelFor(placed.spec), placed.centerX, baseline, labelPaint)
         }
     }
 
@@ -156,6 +128,9 @@ class QwertyKeyboardView @JvmOverloads constructor(
                 }
             }
 
+            // Sliding keeps the original key until release or cancellation.
+            MotionEvent.ACTION_MOVE -> Unit
+
             MotionEvent.ACTION_CANCEL -> {
                 cancelRepeat()
                 press.cancel()
@@ -167,13 +142,13 @@ class QwertyKeyboardView @JvmOverloads constructor(
 
     private fun onPointerDown(pointerId: Int, x: Float, y: Float) {
         val before = placedKeys
-        val hit = before.firstOrNull { it.bounds.contains(x, y) } ?: return
+        val hit = before.hitTest(x, y) ?: return
         // Overlapping thumbs commit in press order. The previous key may switch planes.
         cancelRepeat()
         press.finish()?.let(::emit)
         invalidate()
-        val key = if (before === placedKeys) hit.spec else {
-            placedKeys.firstOrNull { it.bounds.contains(x, y) }?.spec ?: return
+        val key = if (before === placedKeys) hit else {
+            placedKeys.hitTest(x, y) ?: return
         }
         if (theme.hapticFeedback) performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
         press.start(pointerId, key)?.let {
