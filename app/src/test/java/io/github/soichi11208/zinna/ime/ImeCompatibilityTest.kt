@@ -191,6 +191,12 @@ class ImeCompatibilityTest {
             tap("backspace")
             assertEquals("after deleting $unit", "前後", editor.text.toString())
         }
+        // A joiner in ordinary text must not cause the previous letter to disappear.
+        editor.setText("x\u200Dy")
+        editor.setSelection(3)
+        tap("backspace")
+        assertEquals("x\u200D", editor.text.toString())
+
         editor.setText("前😀い後")
         editor.setSelection(1, 4)
         tap("backspace")

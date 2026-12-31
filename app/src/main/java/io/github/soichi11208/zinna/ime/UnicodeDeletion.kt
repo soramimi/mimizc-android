@@ -19,12 +19,20 @@ private fun previousClusterSize(text: String): Int {
     while (start > 0) {
         val first = text.codePointAt(start)
         val previous = text.codePointBefore(start)
-        val emojiBase = previous in 0x1F000..0x1FAFF || previous in 0x2600..0x27FF || previous == 0xFE0F
-        if (first in 0x1F3FB..0x1F3FF && emojiBase ||
-            previous == 0x200D || first == 0x200D) {
-            start = iterator.preceding(start)
-        } else break
+        val joiner = when {
+            previous == 0x200D -> start - 1
+            first == 0x200D -> start
+            else -> -1
+        }
+        val joinedEmoji = joiner > 0 && joiner + 1 < text.length &&
+            isEmojiPart(text.codePointBefore(joiner)) && isEmojiPart(text.codePointAt(joiner + 1))
+        val modifiedEmoji = first in 0x1F3FB..0x1F3FF && isEmojiPart(previous)
+        if (!modifiedEmoji && !joinedEmoji) break
+        start = iterator.preceding(start)
     }
     if (start < 0 || text[start].isLowSurrogate()) return 1
     return text.codePointCount(start, text.length)
 }
+
+private fun isEmojiPart(codePoint: Int): Boolean =
+    codePoint in 0x1F000..0x1FAFF || codePoint in 0x2600..0x27FF || codePoint == 0xFE0F
