@@ -41,3 +41,26 @@ API 24・35 の EditText で前後の文字を保ち、あ、Ａ、A、𠮷、�
 ## 6. 外部キーボード
 
 IME 独自の物理キー変換処理はない。API 24・35 で KEYCODE_A の押下と解放を IME に渡してどちらも消費されず、テスト側で同じイベントを EditText に送ると小文字 a が 1 文字入った。完了印はこの受け渡しの検査に限る。OS による配送、USB・Bluetooth 機器の接続・切断、JIS/US 配列、修飾キー、物理キーでの日本語変換、ソフトキーボードの自動開閉は未検証。
+
+## 7. APK 検査
+
+リポジトリ直下で以下を実行した。JDK 21、Android SDK 35、Build Tools 35.0.0、既存の Mozc ビルド成果物を使用。検査スクリプトは Python 3 の標準ライブラリ、GNU readelf、Build Tools の apksigner・aapt2・zipalign を PATH から利用する。
+
+```sh
+make check
+python3 scripts/verify_debug_apks.py
+```
+
+- Universal と arm64-v8a、armeabi-v7a、x86、x86_64 の debug APK 計 5 本で署名、ZIP の CRC、16 KiB の zipalign 検査が成功した。
+- 各 ABI に libmozc.so と libandroidx.graphics.path.so がある。ELF の機種は ABI と一致し、LOAD のアラインメントは 0x4000。libmozc.so は jniLibs の入力と一致し、MozcJNI_initialize のシンボル名を含む。16 KiB ページの端末でのロード・実行は未確認。
+- QWERTY の JSON 4 件と assets/mozc.data は入力ファイルとバイト単位で一致した。辞書は 37,806,336 バイト、SHA-256 は `914cc41fc215225dc1e99e5adbbc1cd1393c49ba4ad2f5854acf57d9261b6da2`。追加辞書はビルド時に統合する構成。各語の収録・変換結果は未確認。
+- パッケージは `io.github.soramimi.mimizc.debug`。IME サービスは BIND_INPUT_METHOD で保護され、ja_JP の keyboard を宣言する。要求権限はアプリ固有の署名権限 DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION のみ。INTERNET はなく、allowBackup は false。
+- APK 内のファイル名を license・notice・copying・copyright で検索した結果は 0 件。画面やバイナリ内部の表記の有無までは判定していない。[上流調査](build.md) のとおり、LICENSE の Unlicense OR MIT-0 と上流 README・NOTICE の Apache-2.0 が一致しない。NOTICE は現ツリーにない ic_clipboard.xml も参照する。配布前に上流の適用条件、Mozc・IPAdic・Bootstrap Icons の通知、追加辞書の再配布条件、EDICT・Wikipedia 由来データの帰属・継承条件と版を確認し、必要な表示を同梱する。配布可否は未判定。
+
+## 総合結果
+
+ユニットテストは app 81 件（うち ImeCompatibilityTest 19 件）、mozc 10 件の合計 91 件が成功。失敗・エラー・スキップは 0 件。テスト内で IME を起動する onCreateInputMethodInterface に非推奨 API のコンパイラ警告がある。
+
+`make check` は debug APK 生成・テスト・lint の全段階で成功。lint はエラー 0 件。Robolectric の依存指定をバージョンカタログに移し、初回の UseTomlInstead 警告を解消した。残る警告は app 3 件（RedundantLabel、DataExtractionRules、ClickableViewAccessibility）、mozc 1 件（ApplySharedPref）。別途 app に情報 2 件（AutoboxingStateCreation）がある。APK 検査スクリプトも終了コード 0。今回の Universal 版の SHA-256 は `fcae1b94100cec7fc0316a88a4004ff85ea3ddab739ae2b74150ce0cdca76740`。
+
+PLAN.md の 7 項目中 5 項目に検査範囲を明記して完了印を付けた。アプリ間切替とクラッシュ復旧は実機またはエミュレーターでの確認が必要なため未完了。現時点でサポート対象の OS・端末は確定しない。
