@@ -42,9 +42,6 @@ class QwertyInputTest {
             val keys = keys(plane)
             assertTrue(keys.single { it.center.action == KeyAction.Backspace }.repeatable)
             assertFalse(keys.single { it.center.action == KeyAction.Enter }.repeatable)
-            for (key in keys) {
-                assertEquals(FlickDirection.CENTER, FlickResolver.resolve(key, 100f, -50f, 10f))
-            }
         }
     }
 

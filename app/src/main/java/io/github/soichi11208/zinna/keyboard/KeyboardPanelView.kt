@@ -27,9 +27,6 @@ class KeyboardPanelView(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
-        // The flick guide draws outside the keyboard view's bounds, up over the candidate strip.
-        clipChildren = false
-        clipToPadding = false
         setWillNotDraw(false)
     }
 

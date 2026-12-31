@@ -21,11 +21,9 @@ import androidx.core.view.doOnAttach
 import androidx.core.view.updatePadding
 import io.github.soichi11208.zinna.R
 import io.github.soichi11208.zinna.keyboard.CandidateStripView
-import io.github.soichi11208.zinna.keyboard.FlickDirection
-import io.github.soichi11208.zinna.keyboard.FlickKeyboardView
+import io.github.soichi11208.zinna.keyboard.QwertyKeyboardView
 import io.github.soichi11208.zinna.keyboard.KeyAction
 import io.github.soichi11208.zinna.keyboard.KeyOutput
-import io.github.soichi11208.zinna.keyboard.KeySpec
 import io.github.soichi11208.zinna.keyboard.KeyboardLayout
 import io.github.soichi11208.zinna.keyboard.KeyboardPanelView
 import io.github.soichi11208.zinna.keyboard.LayoutRepository
@@ -42,8 +40,8 @@ import java.util.concurrent.TimeUnit
  * The input method itself.
  *
  * Responsibilities are kept narrow on purpose: translate [KeyOutput]s into mozc calls, and push
- * mozc's resulting [MozcSession.State] into the editor and the candidate strip. Flick geometry
- * lives in [FlickKeyboardView], conversion lives in mozc, and layout/theme data lives in
+ * mozc's resulting [MozcSession.State] into the editor and the candidate strip. Key geometry
+ * lives in [QwertyKeyboardView], conversion lives in mozc, and layout/theme data lives in
  * [LayoutRepository].
  */
 class ZinnaImeService : InputMethodService() {
@@ -52,7 +50,7 @@ class ZinnaImeService : InputMethodService() {
     private lateinit var settings: ImeSettings
     private lateinit var session: MozcSession
 
-    private var keyboardView: FlickKeyboardView? = null
+    private var keyboardView: QwertyKeyboardView? = null
     private var candidateView: CandidateStripView? = null
     private var layout: KeyboardLayout? = null
     private var theme: KeyboardTheme = KeyboardTheme.Default
@@ -197,11 +195,10 @@ class ZinnaImeService : InputMethodService() {
         val stripHeight = (theme.keyHeightDp * 0.8f * resources.displayMetrics.density).toInt()
         collapsedStripHeight = stripHeight
 
-        val keyboard = FlickKeyboardView(this).apply {
+        val keyboard = QwertyKeyboardView(this).apply {
             theme = this@ZinnaImeService.theme
             layout = loaded
-            guideOverflowTop = stripHeight.toFloat()
-            listener = FlickKeyboardView.OnKeyOutputListener(::onKeyOutput)
+            listener = QwertyKeyboardView.OnKeyOutputListener(::onKeyOutput)
         }
 
         root.addView(
@@ -312,7 +309,7 @@ class ZinnaImeService : InputMethodService() {
         super.onDestroy()
     }
 
-    private fun onKeyOutput(output: KeyOutput, key: KeySpec, direction: FlickDirection) {
+    private fun onKeyOutput(output: KeyOutput) {
         when (val action = output.action) {
             is KeyAction.Input -> {
                 refreshClientContext()
