@@ -111,11 +111,7 @@ class MozcSession(context: Context) {
     /**
      * Sends one key.
      *
-     * [text] is a *romanji-table key*, not the character the user sees. mozc's FLICK_TO_HIRAGANA
-     * table is keyed on ASCII — `1` produces あ, `_` produces い, `*` cycles dakuten/small forms —
-     * and the table is what implements dakuten cycling and small-kana rules. Sending the kana
-     * directly would bypass all of it, so a single ASCII char goes out as `key_code` and lets mozc
-     * do the composing.
+     * Single ASCII keys go through the active QWERTY table for romaji or Latin input.
      *
      * Anything outside ASCII is text we resolved ourselves and mozc has no table entry for (emoji,
      * a symbol run), so it goes out as `key_string` for direct insertion.
@@ -154,8 +150,6 @@ class MozcSession(context: Context) {
                 .setType(Input.CommandType.SET_CONFIG)
                 .setConfig(
                     builder
-                        // The number layout uses HIRAGANA for conversion, but its spaces must
-                        // stay half-width even when Mozc consumes the key itself.
                         .setSpaceCharacterForm(
                             if (style.fullWidthSpace) Config.FundamentalCharacterForm.FUNDAMENTAL_FULL_WIDTH
                             else Config.FundamentalCharacterForm.FUNDAMENTAL_HALF_WIDTH

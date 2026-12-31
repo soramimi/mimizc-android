@@ -31,6 +31,7 @@ class QwertyPlaneTest {
         val source = asset(kana)
         for (bad in listOf("{", asset(QwertyPlane.ASCII),
             source.replace("QWERTY_HIRAGANA", "FLICK_HIRAGANA"),
+            source.replaceFirst("\"center\"", "\"left\": null, \"center\""),
             source.replace("qwerty_kana", "flick_kana"))) {
             assertThrows(IllegalArgumentException::class.java) { kana.decode(bad) }
         }

@@ -10,10 +10,10 @@ enum class QwertyPlane(val id: String, val style: InputStyle) {
     SYMBOL2("qwerty_symbol2", InputStyle.QWERTY_HALFWIDTH_ASCII);
 
     internal fun decode(text: String): KeyboardLayout {
-        val layout = json.decodeFromString<KeyboardLayout>(text)
+        val layout = Json.decodeFromString<KeyboardLayout>(text)
         require(layout.id == id && layout.inputStyle == style)
         require(layout.rows.isNotEmpty() && layout.rows.all { row ->
-            row.keys.isNotEmpty() && row.keys.none { it.hasFlicks }
+            row.keys.isNotEmpty()
         })
         val destinations = layout.rows.flatMap { it.keys }.mapNotNull {
             (it.center.action as? KeyAction.SwitchLayout)?.layoutId
@@ -26,7 +26,6 @@ enum class QwertyPlane(val id: String, val style: InputStyle) {
     }
 
     companion object {
-        private val json = Json { ignoreUnknownKeys = true }
         fun fromId(id: String): QwertyPlane? = entries.firstOrNull { it.id == id }
     }
 }

@@ -13,7 +13,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
-import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -318,12 +317,6 @@ class ZinnaImeService : InputMethodService() {
                 lastTableKey = action.text
             }
 
-            // The dakuten/small-kana cycle is a table entry, not a session command: mozc's flick
-            // table maps '*' onto "advance the preceding kana one step" (あ→ぁ→あ, は→ば→ぱ→は).
-            // Deliberately outside endTogglingIfRepeat: the cycle *is* mozc's toggling, so ending
-            // it between two presses of this key resets は→ば→ぱ back to は.
-            is KeyAction.ModifyChar -> render(session.sendText(CYCLE_MODIFIER_KEY))
-
             is KeyAction.InsertSymbol -> handleSymbol(action.text)
 
             is KeyAction.Undo -> handleUndo()
@@ -341,18 +334,11 @@ class ZinnaImeService : InputMethodService() {
 
             is KeyAction.Enter -> handleEnter()
 
-            is KeyAction.MoveCursor -> handleCursorMove(action.delta)
-
             is KeyAction.SwitchLayout -> switchLayout(action.layoutId)
 
             // Consumed by the keyboard view, which owns the shift state because it has to draw it.
             // Reaching here would mean the view stopped intercepting it.
             is KeyAction.Shift -> Log.w(TAG, "shift reached the service; view did not consume it")
-
-            is KeyAction.ShowImePicker -> {
-                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-                imm.showInputMethodPicker()
-            }
         }
         // Anything that is not a character ends the run, so the key after it starts a new one.
         if (output.action !is KeyAction.Input) lastTableKey = null
@@ -403,21 +389,7 @@ class ZinnaImeService : InputMethodService() {
         }
     }
 
-    /**
-     * Stops mozc's toggling when the same table key arrives twice in a row.
-     *
-     * A 12-key plane sends mozc a table key, and the same one twice advances that key's cycle
-     * instead of repeating it: "22" gives b rather than aa, and "11" on the symbol plane gives ☆
-     * rather than 11. That is how a phone without flick input reaches the other characters — but
-     * every one of them is on a flick direction here, so the cycle only ever gets in the way.
-     *
-     * STOP_KEY_TOGGLING is mozc's own command for it: it settles the pending character so the next
-     * press begins a new one. Sent only on a repeat, so an ordinary keystroke still costs one round
-     * trip.
-     *
-     * The dakuten key is deliberately not routed through here. Its cycle は→ば→ぱ *is* mozc's
-     * toggling, and ending it between presses drops the character back to は.
-     */
+    /** Preserve the existing Mozc command sequence for repeated QWERTY keys. */
     private fun endTogglingIfRepeat(tableKey: String) {
         if (lastTableKey == tableKey) session.stopKeyToggling()
     }
@@ -537,21 +509,6 @@ class ZinnaImeService : InputMethodService() {
                 )
             }
         }
-    }
-
-    private fun handleCursorMove(delta: Int) {
-        session.stopKeyToggling()
-        val special = if (delta < 0) KeyEvent.SpecialKey.LEFT else KeyEvent.SpecialKey.RIGHT
-        val state = session.sendSpecialKey(special)
-        if (state != null && state.hasComposition) {
-            render(state)
-            return
-        }
-        // Outside a composition, move the editor caret instead.
-        val ic = currentInputConnection ?: return
-        val extracted = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0) ?: return
-        val target = (extracted.selectionStart + delta).coerceIn(0, extracted.text?.length ?: 0)
-        ic.setSelection(target, target)
     }
 
     private fun switchLayout(layoutId: String) {
@@ -729,8 +686,6 @@ class ZinnaImeService : InputMethodService() {
     companion object {
         private const val TAG = "ZinnaImeService"
 
-        /** '*' in mozc's flick/12-key tables. See data/preedit/flick-hiragana.tsv upstream. */
-        private const val CYCLE_MODIFIER_KEY = "*"
 
         /** U+3000 IDEOGRAPHIC SPACE, what a Japanese input mode types for the space key. */
         private const val FULL_WIDTH_SPACE = "　"
