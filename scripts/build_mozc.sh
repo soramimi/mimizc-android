@@ -103,7 +103,9 @@ if [[ -n "${ANDROID_NDK_HOME:-}" ]]; then
   echo "==> Using the NDK at ANDROID_NDK_HOME (${ANDROID_NDK_HOME})"
   export ANDROID_NDK_HOME
   mkdir -p third_party/ndk
-  if [[ ! -e third_party/ndk/android-ndk-r29 ]]; then
+  if [[ -L third_party/ndk/android-ndk-r29 && ! third_party/ndk/android-ndk-r29 -ef "$ANDROID_NDK_HOME" ]]; then
+    ln -sfnT "$ANDROID_NDK_HOME" third_party/ndk/android-ndk-r29
+  elif [[ ! -e third_party/ndk/android-ndk-r29 ]]; then
     ln -s "${ANDROID_NDK_HOME}" third_party/ndk/android-ndk-r29
   fi
 elif [[ ! -d third_party/ndk ]]; then

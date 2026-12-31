@@ -6,20 +6,11 @@ x86_64 の Arch Linux と Bash を想定しています。リポジトリのル�
 
 ```bash
 sudo pacman -S --needed base-devel git curl python jdk21-openjdk unzip zip bzip2
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export ANDROID_HOME="$HOME/Android/Sdk"
 ```
 
 既存の SDK を使う場合は ANDROID_HOME をその場所に合わせます。Makefile は JAVA_HOME が未設定なら Arch の上記 JDK を優先し、ANDROID_HOME が未設定なら ANDROID_SDK_ROOT、次に ~/Android/Sdk を使います。Python は 3.12 以上が必要です。
 
-[Android 公式のコマンドラインツール](https://developer.android.com/studio#command-tools) の Linux 版をダウンロードし、公開されている SHA-256 を照合してください。新規 SDK の場合、ZIP 内の cmdline-tools ディレクトリを次のように配置します。既に sdkmanager が PATH にある場合、または Android Studio の SDK Manager で「Android SDK Command-line Tools (latest)」を導入済みの場合は展開不要です。
-
-```bash
-# ダウンロードした ZIP が 1 個の場合
-mkdir -p "$ANDROID_HOME/cmdline-tools"
-unzip "$HOME"/Downloads/commandlinetools-linux-*_latest.zip -d "$ANDROID_HOME/cmdline-tools"
-mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-```
+標準の配置なら環境変数の設定は不要です。`make sdk` は SDK 内の `cmdline-tools/latest/bin/sdkmanager`、次に PATH 上の `sdkmanager` を探します。見つからなければ Google 配布の Linux 版コマンドラインツールを SHA-256 で検証し、プロジェクトの `tools/` に展開します。
 
 ```bash
 make sdk
@@ -49,6 +40,6 @@ make
 | `make install` | adb で接続端末に Universal 版をインストール。IME の有効化は端末の設定から行う |
 | `make clean` | Gradle のビルド出力を削除。辞書、Mozc、Bazel のキャッシュは保持 |
 
-既存の Bazel 9.0.2 を使う場合は `make BAZEL="$(command -v bazel)"` と指定します。NDK の場所は ANDROID_NDK_HOME で変更できます。依存関係を取得済みなら `make GRADLE_FLAGS='--offline --no-configuration-cache'` で Gradle の通信を止められます。辞書や Mozc の取得にはこの指定は効きません。
+既存の Bazel 9.0.2 を使う場合は `make BAZEL="$(command -v bazel)"` と指定します。Arch の ANDROID_NDK_HOME が別バージョンを指す場合、make は SDK 内の ndk/29.0.14206865 を使います。別の場所にある r29 は `make ANDROID_NDK_HOME=/path/to/ndk` で指定できます。依存関係を取得済みなら `make GRADLE_FLAGS='--offline --no-configuration-cache'` で Gradle の通信を止められます。辞書や Mozc の取得にはこの指定は効きません。
 
 Mozc を直接変更した後など、ネイティブビルドのスクリプトを再実行するには `make -W scripts/build_mozc.sh native` を使います。上流の固定 SHA とパッチ、辞書の詳細は [ビルド資料](build.md)、端末での確認方法は [Phase 2 の記録](phase2.md) を参照してください。

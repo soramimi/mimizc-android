@@ -9,9 +9,18 @@ ifneq ($(wildcard /usr/lib/jvm/java-21-openjdk/bin/javac),)
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk
 endif
 export ANDROID_HOME ?= $(or $(ANDROID_SDK_ROOT),$(HOME)/Android/Sdk)
-export ANDROID_NDK_HOME ?= $(ANDROID_HOME)/ndk/29.0.14206865
+NDK_VERSION := 29.0.14206865
+# Arch's android-ndk package exports a system-wide NDK, possibly an older release.
+ifneq ($(shell awk '/^Pkg.Revision/ {print $$3}' "$(ANDROID_NDK_HOME)/source.properties" 2>/dev/null),$(NDK_VERSION))
+ANDROID_NDK_HOME := $(ANDROID_HOME)/ndk/$(NDK_VERSION)
+endif
+export ANDROID_NDK_HOME
+export ANDROID_NDK_ROOT := $(ANDROID_NDK_HOME)
+export ANDROID_NDK := $(ANDROID_NDK_HOME)
+
+LOCAL_MANAGER := tools/cmdline-tools/bin/sdkmanager
 SDKMANAGER ?= $(shell if test -x "$(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager"; then \
-    echo "$(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager"; else echo sdkmanager; fi)
+    echo "$(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager"; else command -v sdkmanager || echo $(LOCAL_MANAGER); fi)
 GRADLE_FLAGS ?= --no-configuration-cache
 GRADLE := ./gradlew $(GRADLE_FLAGS)
 
@@ -38,9 +47,15 @@ help:
 	@echo 'make install       Install the universal debug APK via adb'
 	@echo 'make clean         Clean Gradle outputs, keep native files and caches'
 
-sdk:
+$(LOCAL_MANAGER):
+	@mkdir -p tools
+	curl -fLsS --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o tools/cli.zip
+	echo "c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3  tools/cli.zip" | sha256sum -c -
+	unzip -qo tools/cli.zip -d tools
+
+sdk: $(filter $(LOCAL_MANAGER),$(SDKMANAGER))
 	"$(SDKMANAGER)" --sdk_root="$(ANDROID_HOME)" 'platform-tools' 'platforms;android-35' \
-		'build-tools;34.0.0' 'build-tools;35.0.0' 'ndk;29.0.14206865'
+		'build-tools;34.0.0' 'build-tools;35.0.0' 'ndk;$(NDK_VERSION)'
 
 doctor:
 	@for cmd in git curl unzip zip bunzip2 awk sha256sum gcc g++ python3; do \
@@ -50,10 +65,10 @@ doctor:
 	@version=$$("$(if $(JAVA_HOME),$(JAVA_HOME)/bin/)javac" -version); echo "$$version"; \
 		[[ $$version =~ ^javac\ (1[7-9]|2[0-3])([.]|$$) ]] || \
 		{ echo "Gradle 8.11.1 / AGP 8.7.3 require JDK 17–23. Set JAVA_HOME to JDK 21." >&2; exit 1; }
-	@for file in "$(ANDROID_HOME)/platforms/android-35/android.jar" \
+	@missing=0; for file in "$(ANDROID_HOME)/platforms/android-35/android.jar" \
 		"$(ANDROID_HOME)"/build-tools/{34.0.0,35.0.0}/aapt2 "$(ANDROID_NDK_HOME)/source.properties"; do \
-		test -s "$$file" || { echo "Missing: $$file (see make sdk)" >&2; exit 1; }; \
-	done
+		test -s "$$file" || { echo "Missing: $$file (see make sdk)" >&2; missing=1; }; \
+	done; exit $$missing
 
 $(BAZEL_FILE):
 	@mkdir -p tools
