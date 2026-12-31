@@ -53,9 +53,6 @@ class FlickKeyboardView @JvmOverloads constructor(
     /** Reused so the preview costs no allocation on a path that redraws as the finger moves. */
     private val previewRect = RectF()
 
-    /** Whether the next letter, or every letter, is capitalised. See [KeyAction.Shift]. */
-    private enum class ShiftState { OFF, ONCE, LOCKED }
-
     private var shift = ShiftState.OFF
 
     var layout: KeyboardLayout? = null
@@ -409,17 +406,14 @@ class FlickKeyboardView @JvmOverloads constructor(
         if (output.action is KeyAction.Shift) {
             // Tap cycles off → once → locked, the way every phone keyboard does it. Consumed here:
             // the service has nothing to do with it and never sees the key.
-            shift = when (shift) {
-                ShiftState.OFF -> ShiftState.ONCE
-                ShiftState.ONCE -> ShiftState.LOCKED
-                ShiftState.LOCKED -> ShiftState.OFF
-            }
+            shift = shift.toggle()
             invalidate()
             return
         }
-        listener?.onKeyOutput(shiftApplied(output), touch.key.spec, touch.direction)
-        if (shift == ShiftState.ONCE && output.action is KeyAction.Input) {
-            shift = ShiftState.OFF
+        listener?.onKeyOutput(shift.applyTo(output), touch.key.spec, touch.direction)
+        val next = shift.after(output.action)
+        if (shift != next) {
+            shift = next
             invalidate()
         }
     }
@@ -453,16 +447,6 @@ class FlickKeyboardView @JvmOverloads constructor(
             }
         }
         return if (shift == ShiftState.OFF) spec.faceLabel else spec.faceLabel.uppercase()
-    }
-
-    /** The output as typed under the current shift state. */
-    private fun shiftApplied(output: KeyOutput): KeyOutput {
-        if (shift == ShiftState.OFF) return output
-        val action = output.action
-        if (action !is KeyAction.Input) return output
-        val upper = action.text.uppercase()
-        if (upper == action.text) return output
-        return output.copy(label = upper, action = KeyAction.Input(upper))
     }
 
     private fun scheduleRepeat(key: KeySpec) {
