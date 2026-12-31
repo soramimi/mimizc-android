@@ -17,7 +17,7 @@ class QwertyInputTest {
         for (plane in listOf(QwertyPlane.KANA, QwertyPlane.ASCII)) {
             val keys = keys(plane)
             for (letter in 'a'..'z') {
-                val key = keys.single { it.label == letter.toString() }
+                val key = keys.single { it.id == "letter_$letter" }
                 assertEquals(KeyAction.Input(letter.toString()), key.action)
             }
             assertEquals(plane == QwertyPlane.ASCII, keys.any { it.action == KeyAction.Shift })
@@ -27,7 +27,8 @@ class QwertyInputTest {
 
     @Test
     fun symbolKeysInsertVerbatimIncludingAllDigits() {
-        val digits = keys(QwertyPlane.SYMBOL).take(10).map { it.action }
+        val symbols = keys(QwertyPlane.SYMBOL)
+        val digits = "1234567890".map { digit -> symbols.single { it.id == "digit_$digit" }.action }
         assertEquals("1234567890".map { KeyAction.InsertSymbol(it.toString()) }, digits)
         for (plane in listOf(QwertyPlane.SYMBOL, QwertyPlane.SYMBOL2)) {
             val actions = keys(plane).map { it.action }
@@ -47,7 +48,7 @@ class QwertyInputTest {
 
     @Test
     fun shiftCanBeUsedOnceOrLocked() {
-        val letter = keys(QwertyPlane.ASCII).single { it.label == "m" }.action
+        val letter = keys(QwertyPlane.ASCII).single { it.action == KeyAction.Input("m") }.action
         val once = ShiftState.OFF.toggle()
         assertEquals(KeyAction.Input("M"), once.applyTo(letter))
         assertEquals(once, once.after(KeyAction.Backspace))
@@ -62,8 +63,8 @@ class QwertyInputTest {
     fun overlappingThumbsCommitInOrderAndIgnoreOldRelease() {
         val press = KeyPress()
         val letters = keys(QwertyPlane.KANA)
-        val first = letters.single { it.label == "k" }
-        val second = letters.single { it.label == "a" }
+        val first = letters.single { it.action == KeyAction.Input("k") }
+        val second = letters.single { it.action == KeyAction.Input("a") }
         assertEquals(null, press.start(4, first))
         assertEquals(first.action, press.finish())
         assertEquals(null, press.start(7, second))
