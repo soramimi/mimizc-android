@@ -26,7 +26,6 @@ import io.github.soichi11208.zinna.keyboard.QwertyPlane
 import io.github.soichi11208.zinna.settings.ImeSettings
 import io.github.soichi11208.zinna.theme.KeyboardTheme
 import io.github.soichi11208.zinna.theme.MaterialYouTheme
-import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Context as MozcContext
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.KeyEvent
 
 /**
@@ -199,6 +198,8 @@ class ZinnaImeService : InputMethodService() {
             setInputView(onCreateInputView())
         }
         if (!restarting) session.resetContext()
+        // Special keys may arrive before the first character in a new editor.
+        session.clientContext = editorContext(info?.inputType ?: 0) { null }
         lastTableKey = null
         clientContextValid = false
         isComposing = false
@@ -323,32 +324,10 @@ class ZinnaImeService : InputMethodService() {
     private fun refreshClientContext() {
         if (clientContextValid && isComposing) return
 
-        val info = currentInputEditorInfo
-        val password = isPasswordField(info?.inputType ?: 0)
-        val builder = MozcContext.newBuilder().setInputFieldType(
-            if (password) MozcContext.InputFieldType.PASSWORD else MozcContext.InputFieldType.NORMAL
-        )
-        if (!password) {
-            val before = currentInputConnection?.getTextBeforeCursor(PRECEDING_TEXT_CHARS, 0)
-            if (!before.isNullOrEmpty()) builder.precedingText = before.toString()
+        session.clientContext = editorContext(currentInputEditorInfo?.inputType ?: 0) {
+            currentInputConnection?.getTextBeforeCursor(PRECEDING_TEXT_CHARS, 0)
         }
-        session.clientContext = builder.build()
         clientContextValid = true
-    }
-
-    /**
-     * mozc must not see, learn from, or convert with what is typed into a password box. The four
-     * variations below are every way Android says "this is a password".
-     */
-    private fun isPasswordField(inputType: Int): Boolean {
-        val variation = inputType and EditorInfo.TYPE_MASK_VARIATION
-        return when (inputType and EditorInfo.TYPE_MASK_CLASS) {
-            EditorInfo.TYPE_CLASS_TEXT -> variation == EditorInfo.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD
-            EditorInfo.TYPE_CLASS_NUMBER -> variation == EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> false
-        }
     }
 
     /** Preserve the existing Mozc command sequence for repeated QWERTY keys. */

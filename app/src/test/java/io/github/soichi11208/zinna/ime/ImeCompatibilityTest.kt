@@ -66,4 +66,64 @@ class ImeCompatibilityTest {
         assertEquals("1", first.text.toString())
         assertEquals("2", second.text.toString())
     }
+
+    @Test
+    fun directInputInSpecializedEditors() {
+        for (type in listOf(
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI,
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            EditorInfo.TYPE_CLASS_NUMBER,
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD,
+            EditorInfo.TYPE_CLASS_NUMBER or EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD,
+        )) {
+            val editor = EditText(RuntimeEnvironment.getApplication())
+            editor.inputType = type
+            start(editor)
+            tap("digit_3")
+            if (type and EditorInfo.TYPE_MASK_CLASS == EditorInfo.TYPE_CLASS_NUMBER) {
+                tap("digit_4")
+                assertEquals("34", editor.text.toString())
+            } else {
+                tap("to_symbol")
+                tap(if (type and EditorInfo.TYPE_MASK_VARIATION == EditorInfo.TYPE_TEXT_VARIATION_URI) "u002f" else "u0040")
+                assertEquals(if (type and EditorInfo.TYPE_MASK_VARIATION == EditorInfo.TYPE_TEXT_VARIATION_URI) "3/" else "3@", editor.text.toString())
+                tap("to_kana")
+            }
+            ime.onFinishInput()
+        }
+    }
+
+    @Test
+    fun passwordContextNeverReadsSurroundingText() {
+        for (type in listOf(
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD,
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            EditorInfo.TYPE_CLASS_NUMBER or EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD,
+        )) {
+            val context = editorContext(type or EditorInfo.TYPE_TEXT_FLAG_NO_SUGGESTIONS) { error("unexpected read") }
+            assertEquals("PASSWORD", context.inputFieldType.name)
+            assertEquals(false, context.hasPrecedingText())
+        }
+        assertEquals("sample", editorContext(EditorInfo.TYPE_CLASS_TEXT) { "sample" }.precedingText)
+    }
+
+    @Test
+    fun enterDistinguishesSearchAndNewline() {
+        val editor = EditText(RuntimeEnvironment.getApplication())
+        editor.inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE
+        start(editor)
+        tap("enter")
+        assertEquals("\n", editor.text.toString())
+        ime.onFinishInput()
+        val search = EditText(RuntimeEnvironment.getApplication())
+        search.setSingleLine()
+        search.imeOptions = EditorInfo.IME_ACTION_SEARCH
+        var action = -1
+        search.setOnEditorActionListener { _, id, _ -> action = id; true }
+        start(search)
+        tap("enter")
+        assertEquals(EditorInfo.IME_ACTION_SEARCH, action)
+        assertEquals("", search.text.toString())
+    }
 }
