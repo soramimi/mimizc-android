@@ -33,4 +33,26 @@ class QwertyPlaneTest {
             assertThrows(IllegalArgumentException::class.java) { kana.decode(bad) }
         }
     }
+
+    @Test
+    fun bothSymbolPagesReturnThroughLatinToKana() {
+        fun targets(plane: QwertyPlane) = plane.decode(asset(plane)).rows
+            .flatMap { it.keys }
+            .mapNotNull { (it.center.action as? KeyAction.SwitchLayout)?.layoutId }.toSet()
+        assertEquals(setOf("qwerty_ascii"), targets(QwertyPlane.KANA))
+        assertEquals(setOf("qwerty_kana", "qwerty_symbol"), targets(QwertyPlane.ASCII))
+        assertEquals(setOf("qwerty_ascii", "qwerty_symbol2"), targets(QwertyPlane.SYMBOL))
+        assertEquals(setOf("qwerty_ascii", "qwerty_symbol"), targets(QwertyPlane.SYMBOL2))
+    }
+
+    @Test
+    fun symbolPagesCannotTrapUsersOrEscapeToFlick() {
+        for (page in listOf(QwertyPlane.SYMBOL, QwertyPlane.SYMBOL2)) {
+            for (bad in listOf("qwerty_symbol", "flick_ascii", "custom")) {
+                assertThrows(IllegalArgumentException::class.java) {
+                    page.decode(asset(page).replace("qwerty_ascii", bad))
+                }
+            }
+        }
+    }
 }
