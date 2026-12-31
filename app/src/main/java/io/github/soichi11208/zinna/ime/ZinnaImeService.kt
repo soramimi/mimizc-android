@@ -31,6 +31,7 @@ import io.github.soichi11208.zinna.keyboard.KeySpec
 import io.github.soichi11208.zinna.keyboard.KeyboardLayout
 import io.github.soichi11208.zinna.keyboard.KeyboardPanelView
 import io.github.soichi11208.zinna.keyboard.LayoutRepository
+import io.github.soichi11208.zinna.keyboard.QwertyPlane
 import io.github.soichi11208.zinna.settings.ImeSettings
 import io.github.soichi11208.zinna.theme.KeyboardTheme
 import io.github.soichi11208.zinna.theme.MaterialYouTheme
@@ -144,8 +145,8 @@ class ZinnaImeService : InputMethodService() {
     }
 
     override fun onCreateInputView(): View {
-        val loaded = repository.loadLayout(settings.keyboardStyle.defaultLayoutId)
-            ?: repository.loadLayout(LayoutRepository.DEFAULT_LAYOUT_ID)
+        val loaded = repository.loadLayout(QwertyPlane.KANA.id)
+            ?: repository.loadLayout(QwertyPlane.ASCII.id)
         if (loaded == null) Log.e(TAG, "default layout missing from assets")
         layout = loaded
         theme = resolveTheme()
@@ -560,12 +561,10 @@ class ZinnaImeService : InputMethodService() {
     }
 
     private fun switchLayout(layoutId: String) {
-        // The layouts point inside their own family; the user's style decides which family the
-        // kana and alphabet planes actually come from, so every switch goes through it.
-        val resolved = settings.keyboardStyle.resolve(layoutId)
-        val next = repository.loadLayout(resolved)
+        val plane = QwertyPlane.fromId(layoutId) ?: return
+        val next = repository.loadLayout(plane.id)
         if (next == null) {
-            Log.w(TAG, "layout $resolved not found; staying on ${layout?.id}")
+            Log.w(TAG, "layout $layoutId not found; staying on ${layout?.id}")
             return
         }
         // Finalise before swapping planes so a half-typed kana is not silently discarded.
