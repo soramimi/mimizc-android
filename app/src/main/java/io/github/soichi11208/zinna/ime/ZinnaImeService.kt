@@ -181,7 +181,10 @@ class ZinnaImeService : InputMethodService() {
 
     private fun resolveTheme(): KeyboardTheme {
         val base = MaterialYouTheme.create(this, forceDark = settings.pureBlack)
-        val sized = base.copy(keyHeightDp = base.keyHeightDp * settings.keyHeightScale)
+        val sized = base.copy(
+            keyHeightDp = base.keyHeightDp * settings.keyHeightScale,
+            keyOpacity = if (settings.backgroundImage == null) 255 else 196,
+        )
         return if (settings.pureBlack) sized.asPureBlack() else sized
     }
 

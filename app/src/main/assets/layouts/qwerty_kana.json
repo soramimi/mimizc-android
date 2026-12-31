@@ -4,6 +4,21 @@
   "inputStyle": "QWERTY_HIRAGANA",
   "rows": [
     {
+      "weight": 0.86,
+      "keys": [
+        {"id": "digit_1", "label": "1", "action": {"type": "symbol", "text": "1"}},
+        {"id": "digit_2", "label": "2", "action": {"type": "symbol", "text": "2"}},
+        {"id": "digit_3", "label": "3", "action": {"type": "symbol", "text": "3"}},
+        {"id": "digit_4", "label": "4", "action": {"type": "symbol", "text": "4"}},
+        {"id": "digit_5", "label": "5", "action": {"type": "symbol", "text": "5"}},
+        {"id": "digit_6", "label": "6", "action": {"type": "symbol", "text": "6"}},
+        {"id": "digit_7", "label": "7", "action": {"type": "symbol", "text": "7"}},
+        {"id": "digit_8", "label": "8", "action": {"type": "symbol", "text": "8"}},
+        {"id": "digit_9", "label": "9", "action": {"type": "symbol", "text": "9"}},
+        {"id": "digit_0", "label": "0", "action": {"type": "symbol", "text": "0"}}
+      ]
+    },
+    {
       "keys": [
         {"id": "letter_q", "label": "q", "action": {"type": "input", "text": "q"}},
         {"id": "letter_w", "label": "w", "action": {"type": "input", "text": "w"}},
@@ -34,7 +49,7 @@
     },
     {
       "keys": [
-        {"id": "undo", "label": "↶", "action": {"type": "undo"}, "weight": 1.5, "style": "MODIFIER"},
+        {"id": "undo", "label": "↶", "action": {"type": "undo"}, "weight": 1.35, "style": "MODIFIER"},
         {"id": "letter_z", "label": "z", "action": {"type": "input", "text": "z"}},
         {"id": "letter_x", "label": "x", "action": {"type": "input", "text": "x"}},
         {"id": "letter_c", "label": "c", "action": {"type": "input", "text": "c"}},
@@ -42,10 +57,11 @@
         {"id": "letter_b", "label": "b", "action": {"type": "input", "text": "b"}},
         {"id": "letter_n", "label": "n", "action": {"type": "input", "text": "n"}},
         {"id": "letter_m", "label": "m", "action": {"type": "input", "text": "m"}},
-        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.5, "repeatable": true, "style": "MODIFIER"}
+        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.65, "repeatable": true, "style": "MODIFIER"}
       ]
     },
     {
+      "weight": 1.06,
       "keys": [
         {"id": "to_ascii", "label": "英数", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.4, "style": "MODIFIER"},
         {"id": "u002c", "label": "、", "action": {"type": "input", "text": ","}},

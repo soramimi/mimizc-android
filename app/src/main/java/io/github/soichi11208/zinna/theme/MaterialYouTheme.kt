@@ -31,21 +31,17 @@ object MaterialYouTheme {
         fun color(resId: Int) = ContextCompat.getColor(context, resId)
 
         return if (dark) {
-            KeyboardTheme(
+            KeyboardTheme.Default.copy(
                 backgroundColor = color(android.R.color.system_neutral1_900),
                 keyColor = color(android.R.color.system_neutral2_800),
-                keyPressedColor = color(android.R.color.system_accent2_700),
-                modifierKeyColor = color(android.R.color.system_neutral1_800),
                 labelColor = color(android.R.color.system_neutral1_50),
                 candidateBackgroundColor = color(android.R.color.system_neutral1_900),
                 candidateTextColor = color(android.R.color.system_neutral1_50),
             )
         } else {
-            KeyboardTheme(
+            KeyboardTheme.Light.copy(
                 backgroundColor = color(android.R.color.system_accent2_100),
                 keyColor = color(android.R.color.system_neutral1_50),
-                keyPressedColor = color(android.R.color.system_accent2_200),
-                modifierKeyColor = color(android.R.color.system_accent2_200),
                 labelColor = color(android.R.color.system_neutral1_900),
                 candidateBackgroundColor = color(android.R.color.system_accent2_100),
                 candidateTextColor = color(android.R.color.system_neutral1_900),

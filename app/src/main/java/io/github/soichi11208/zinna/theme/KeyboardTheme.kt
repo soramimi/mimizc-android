@@ -5,24 +5,19 @@ import android.graphics.Color
 data class KeyboardTheme(
     val backgroundColor: Int,
     val keyColor: Int,
+    val actionColor: Int,
+    val actionLabelColor: Int,
     val keyPressedColor: Int,
     val modifierKeyColor: Int,
     val labelColor: Int,
     val candidateBackgroundColor: Int,
     val candidateTextColor: Int,
     val keyHeightDp: Float = 56f,
-    val keyGapDp: Float = 2f,
-    val keyCornerRadiusDp: Float = 8f,
-    val labelSizeSp: Float = 17f,
+    val keyGapDp: Float = 1.75f,
+    val keyCornerRadiusDp: Float = 7f,
+    val labelSizeSp: Float = 18f,
+    val keyOpacity: Int = 255,
     val hapticFeedback: Boolean = true,
-    /**
-     * Draw keys as bare labels with no filled shape behind them.
-     *
-     * The label already says where the key is; an outline around each one is decoration that costs
-     * contrast and gets in the way of a background image. Set false for the older filled look,
-     * which then uses [keyColor] and [modifierKeyColor].
-     */
-    val flatKeys: Boolean = true,
 ) {
     /**
      * True-black variant for OLED panels, where a black pixel is an unlit pixel.
@@ -39,23 +34,27 @@ data class KeyboardTheme(
 
     companion object {
         val Default = KeyboardTheme(
-            backgroundColor = Color.parseColor("#1B1C1E"),
-            keyColor = Color.parseColor("#2E3033"),
-            keyPressedColor = Color.parseColor("#4A4D52"),
-            modifierKeyColor = Color.parseColor("#232528"),
+            backgroundColor = Color.parseColor("#14212B"),
+            actionColor = Color.parseColor("#62E2C8"),
+            actionLabelColor = Color.parseColor("#07362F"),
+            keyColor = Color.parseColor("#293A48"),
+            keyPressedColor = Color.parseColor("#3B706D"),
+            modifierKeyColor = Color.parseColor("#394F60"),
             labelColor = Color.parseColor("#ECEDEE"),
-            candidateBackgroundColor = Color.parseColor("#1B1C1E"),
+            candidateBackgroundColor = Color.parseColor("#14212B"),
             candidateTextColor = Color.parseColor("#ECEDEE"),
         )
 
         val Light = Default.copy(
-            backgroundColor = Color.parseColor("#E7E9EC"),
+            backgroundColor = Color.parseColor("#DCE7EC"),
+            actionColor = Color.parseColor("#006B60"),
+            actionLabelColor = Color.WHITE,
             keyColor = Color.parseColor("#FDFDFD"),
-            keyPressedColor = Color.parseColor("#C9CDD3"),
-            modifierKeyColor = Color.parseColor("#D3D7DD"),
-            labelColor = Color.parseColor("#1B1C1E"),
-            candidateBackgroundColor = Color.parseColor("#E7E9EC"),
-            candidateTextColor = Color.parseColor("#1B1C1E"),
+            keyPressedColor = Color.parseColor("#87DCCA"),
+            modifierKeyColor = Color.parseColor("#BDD1DC"),
+            labelColor = Color.parseColor("#14212B"),
+            candidateBackgroundColor = Color.parseColor("#DCE7EC"),
+            candidateTextColor = Color.parseColor("#14212B"),
         )
     }
 }

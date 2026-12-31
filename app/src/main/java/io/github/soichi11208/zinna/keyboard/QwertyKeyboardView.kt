@@ -50,6 +50,7 @@ class QwertyKeyboardView @JvmOverloads constructor(
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val keyPressedPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val actionPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val modifierPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
@@ -66,6 +67,9 @@ class QwertyKeyboardView @JvmOverloads constructor(
         keyPaint.color = theme.keyColor
         keyPressedPaint.color = theme.keyPressedColor
         modifierPaint.color = theme.modifierKeyColor
+        keyPaint.alpha = theme.keyOpacity
+        modifierPaint.alpha = theme.keyOpacity
+        actionPaint.color = theme.actionColor
         labelPaint.color = theme.labelColor
         labelPaint.textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP, theme.labelSizeSp, resources.displayMetrics,
@@ -96,17 +100,16 @@ class QwertyKeyboardView @JvmOverloads constructor(
         val radius = theme.keyCornerRadiusDp * resources.displayMetrics.density
 
         for (placed in placedKeys) {
-            // With flat keys only the pressed one gets a shape: the resting keys are their labels
-            // and nothing else, so the panel (or the user's background image) shows through.
+            val key = placed.spec
+            val activeShift = key.action == KeyAction.Shift && shift != ShiftState.OFF
             val paint = when {
-                press.key === placed.spec -> keyPressedPaint
-                theme.flatKeys -> null
-                placed.spec.style == KeyStyle.CHARACTER -> keyPaint
-                else -> modifierPaint
+                press.key === key -> keyPressedPaint
+                activeShift || key.style == KeyStyle.ACTION -> actionPaint
+                key.style == KeyStyle.MODIFIER -> modifierPaint
+                else -> keyPaint
             }
-            if (paint != null) {
-                canvas.drawRoundRect(placed.left, placed.top, placed.right, placed.bottom, radius, radius, paint)
-            }
+            labelPaint.color = if (paint === actionPaint) theme.actionLabelColor else theme.labelColor
+            canvas.drawRoundRect(placed.left, placed.top, placed.right, placed.bottom, radius, radius, paint)
             val baseline = placed.centerY - (labelPaint.descent() + labelPaint.ascent()) / 2f
             canvas.drawText(shift.labelFor(placed.spec), placed.centerX, baseline, labelPaint)
         }
