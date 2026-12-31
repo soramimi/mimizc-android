@@ -68,3 +68,22 @@ make install
 最後のコマンドは adb 接続端末で試す場合だけ実行する。入力方式を有効化し、表示、各キーの中央と境界、Shift、長押し、記号からの復帰を確認する。面の追加や新しい種類の動作は Kotlin 側の対応が必要になる。
 
 実装は [keyboard](../app/src/main/java/io/github/soichi11208/zinna/keyboard/) の KeyboardLayout.kt が型、QwertyPlane.kt が復号と検証、KeyPlacement.kt が矩形と当たり判定、QwertyKeyboardView.kt が描画とタッチ、ShiftState.kt が大文字化を担当する。KeyPress.kt は押下中のキーを保持し、Shift 以外のアクションは [ZinnaImeService.kt](../app/src/main/java/io/github/soichi11208/zinna/ime/ZinnaImeService.kt) が処理する。
+
+## 編集例をまとめて試す
+
+上記 3 点をまとめた [実験用の差分](layout-example.patch) は、標準の英数面だけに適用できる。英数面の作業中の変更がない状態で実行する。
+
+```sh
+git apply --check docs/layout-example.patch
+git apply docs/layout-example.patch
+make check
+```
+
+ビルド済みの APK を試したら、次の操作で元の 4 行に戻して再ビルドする。
+
+```sh
+git apply -R docs/layout-example.patch
+make check
+```
+
+実験結果と端末での確認項目は [Phase 4 の検証記録](phase4.md) を参照。

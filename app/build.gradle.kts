@@ -110,3 +110,9 @@ dependencies {
 
     testImplementation(libs.junit)
 }
+
+// JVM tests read the bundled JSON directly. A layout-only edit must invalidate their results.
+tasks.withType<Test>().configureEach {
+    inputs.dir(layout.projectDirectory.dir("src/main/assets/layouts"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
