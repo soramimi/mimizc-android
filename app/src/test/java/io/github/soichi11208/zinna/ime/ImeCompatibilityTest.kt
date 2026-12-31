@@ -206,4 +206,28 @@ class ImeCompatibilityTest {
         tap("backspace")
         assertEquals("a", editor.text.toString())
     }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w844dp-h390dp-land-night-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun landscapeNightPanelDrawsAndExposesMode() {
+        start(EditText(RuntimeEnvironment.getApplication()))
+        val metrics = ime.resources.displayMetrics
+        assertEquals(2f, metrics.density, 0.01f)
+        val width = 844 * 2
+        val height = 390 * 2
+        panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST))
+        panel.layout(0, 0, width, panel.measuredHeight)
+        assertEquals(true, panel.height in 1..(height * 0.6).toInt())
+        val bitmap = android.graphics.Bitmap.createBitmap(width, panel.height, android.graphics.Bitmap.Config.ARGB_8888)
+        panel.draw(android.graphics.Canvas(bitmap))
+        val keys = keyboard.layout!!.placeKeys(width, keyboard.height, 0f)
+        val enter = keys.single { it.spec.action == io.github.soichi11208.zinna.keyboard.KeyAction.Enter }
+        val pixel = bitmap.getPixel((enter.left + 20).toInt(), keyboard.top + enter.centerY.toInt())
+        assertEquals(keyboard.theme.actionColor, pixel)
+        val modes = arrayListOf<View>()
+        panel.findViewsWithText(modes, "かな", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+        assertEquals(1, modes.size)
+    }
 }
