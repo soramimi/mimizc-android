@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import io.github.soichi11208.zinna.keyboard.FlickGuideStyle
-import io.github.soichi11208.zinna.keyboard.KeyboardStyle
 import io.github.soichi11208.zinna.keyboard.LayoutRepository
 import io.github.soichi11208.zinna.mozc.MozcEngine
 import io.github.soichi11208.zinna.mozc.ProfileBackup
@@ -325,95 +323,16 @@ private val BACKUP_EXTRAS = ProfileBackup.Extras(
 /** Short enough not to be a chore, long enough that PBKDF2 has something to work with. */
 private const val MIN_PASSPHRASE = 8
 
-/**
- * How the keyboard is laid out and how big it is — choices about the input surface rather than
- * about how it looks, which is why they are not in [AppearanceCard].
- */
 @Composable
 private fun KeyboardCard() {
     val context = LocalContext.current
     val settings = remember { ImeSettings(context) }
 
-    var style by remember { mutableStateOf(settings.keyboardStyle) }
-    var guide by remember { mutableStateOf(settings.flickGuideStyle) }
-    var symbolAllDirections by remember { mutableStateOf(settings.showAllDirectionsOnSymbolPlane) }
     var heightScale by remember { mutableStateOf(settings.keyHeightScale) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("キーボード", style = MaterialTheme.typography.titleMedium)
-
-            Text("入力方式", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "かなと英字それぞれの配列。キーボード上のキーで面を切り替えたときも、この選択に従います",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            for ((option, label) in listOf(
-                KeyboardStyle.FLICK to "フリック",
-                KeyboardStyle.QWERTY to "QWERTY",
-                KeyboardStyle.MIXED to "かなフリック + 英字QWERTY",
-            )) {
-                val onSelect = {
-                    style = option
-                    settings.keyboardStyle = option
-                }
-                if (style == option) {
-                    Button(onClick = onSelect, modifier = Modifier.fillMaxWidth()) { Text(label) }
-                } else {
-                    OutlinedButton(
-                        onClick = onSelect,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(label) }
-                }
-            }
-
-            HorizontalDivider()
-
-            Text("フリック中の表示", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "キーを押している間に何を出すか。フリック配列のときだけ効きます",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            for ((option, label) in listOf(
-                FlickGuideStyle.PREVIEW to "離したら入る文字だけ",
-                FlickGuideStyle.DIRECTIONS to "4方向すべて",
-            )) {
-                val onSelect = {
-                    guide = option
-                    settings.flickGuideStyle = option
-                }
-                if (guide == option) {
-                    Button(onClick = onSelect, modifier = Modifier.fillMaxWidth()) { Text(label) }
-                } else {
-                    OutlinedButton(
-                        onClick = onSelect,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(label) }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("記号面は常に4方向", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "記号はどの方向に何があるか覚えにくいので、上の選択に関わらず記号面だけ" +
-                            "4方向すべてを出します",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Switch(
-                    checked = symbolAllDirections,
-                    onCheckedChange = {
-                        symbolAllDirections = it
-                        settings.showAllDirectionsOnSymbolPlane = it
-                    },
-                )
-            }
-
-            HorizontalDivider()
+            Text("QWERTY キーボード", style = MaterialTheme.typography.titleMedium)
 
             Text(
                 "キーボードの高さ  ${(heightScale * 100).toInt()}%",

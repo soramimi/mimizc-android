@@ -22,9 +22,7 @@ import androidx.core.view.updatePadding
 import io.github.soichi11208.zinna.R
 import io.github.soichi11208.zinna.keyboard.CandidateStripView
 import io.github.soichi11208.zinna.keyboard.FlickDirection
-import io.github.soichi11208.zinna.keyboard.FlickGuideStyle
 import io.github.soichi11208.zinna.keyboard.FlickKeyboardView
-import io.github.soichi11208.zinna.keyboard.InputStyle
 import io.github.soichi11208.zinna.keyboard.KeyAction
 import io.github.soichi11208.zinna.keyboard.KeyOutput
 import io.github.soichi11208.zinna.keyboard.KeySpec
@@ -203,7 +201,6 @@ class ZinnaImeService : InputMethodService() {
             theme = this@ZinnaImeService.theme
             layout = loaded
             guideOverflowTop = stripHeight.toFloat()
-            guideStyle = guideStyleFor(loaded)
             listener = FlickKeyboardView.OnKeyOutputListener(::onKeyOutput)
         }
 
@@ -572,27 +569,8 @@ class ZinnaImeService : InputMethodService() {
         lastTableKey = null
         layout = next
         keyboardView?.layout = next
-        // Set alongside the layout, not once at view creation: the guide depends on which plane is
-        // showing, and switching planes never rebuilds the view.
-        keyboardView?.guideStyle = guideStyleFor(next)
         session.applyInputStyle(next.inputStyle)
     }
-
-    /**
-     * The guide to draw on [layout], which is the user's choice everywhere except the symbol plane.
-     *
-     * Keyed on the input style rather than the layout id so a hand-written layout gets the same
-     * treatment, and so the plain number pad — where no key offers a flick worth previewing — is
-     * left out.
-     */
-    private fun guideStyleFor(layout: KeyboardLayout?): FlickGuideStyle =
-        if (settings.showAllDirectionsOnSymbolPlane &&
-            layout?.inputStyle == InputStyle.TOGGLE_FLICK_NUMBER
-        ) {
-            FlickGuideStyle.DIRECTIONS
-        } else {
-            settings.flickGuideStyle
-        }
 
     /**
      * Moves the caret to where mozc put it inside the composition.

@@ -2,8 +2,6 @@ package io.github.soichi11208.zinna.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import io.github.soichi11208.zinna.keyboard.FlickGuideStyle
-import io.github.soichi11208.zinna.keyboard.KeyboardStyle
 import java.io.File
 
 /**
@@ -66,48 +64,6 @@ class ImeSettings(context: Context) {
             .apply()
 
     /**
-     * Flick, qwerty, or one of each. See [KeyboardStyle].
-     *
-     * Stored by name so adding a combination later does not invalidate what is on disk; an
-     * unreadable value falls back to flick rather than leaving the user with no keyboard.
-     */
-    var keyboardStyle: KeyboardStyle
-        get() = KeyboardStyle.of(prefs.getString(KEY_KEYBOARD_STYLE, null))
-        set(value) {
-            prefs.edit().putString(KEY_KEYBOARD_STYLE, value.name).apply()
-            bumpRevision()
-        }
-
-    /**
-     * What a flick key shows while it is held. See [FlickGuideStyle].
-     *
-     * Defaults to the preview: the cross of four directions covers the neighbouring keys, which is
-     * where the eye is looking, and most of the time only one of the four is wanted.
-     */
-    var flickGuideStyle: FlickGuideStyle
-        get() = FlickGuideStyle.of(prefs.getString(KEY_FLICK_GUIDE, null))
-        set(value) {
-            prefs.edit().putString(KEY_FLICK_GUIDE, value.name).apply()
-            bumpRevision()
-        }
-
-    /**
-     * Overrides [flickGuideStyle] with the full cross on the symbol plane.
-     *
-     * The preview answers "what will this type", which is enough on the kana plane because the four
-     * directions of か are already known. The symbol plane is the opposite case: nobody remembers
-     * that ※ hides on 7 or that ≦ is up from ±, and the preview only speaks once the finger is
-     * already moving the right way. On by default for that reason — the plane it affects is small,
-     * and it is the one place the cross earns the keys it covers.
-     */
-    var showAllDirectionsOnSymbolPlane: Boolean
-        get() = prefs.getBoolean(KEY_SYMBOL_ALL_DIRECTIONS, true)
-        set(value) {
-            prefs.edit().putBoolean(KEY_SYMBOL_ALL_DIRECTIONS, value).apply()
-            bumpRevision()
-        }
-
-    /**
      * The keyboard background image, or null for a plain colour.
      *
      * A copy under our own files directory, not the content URI the user picked: the IME runs in a
@@ -155,9 +111,6 @@ class ImeSettings(context: Context) {
         const val BACKGROUND_DIR = "backgrounds"
         private const val BACKGROUND_FILE = "keyboard_background"
         private const val KEY_HEIGHT_SCALE = "key_height_scale"
-        private const val KEY_KEYBOARD_STYLE = "keyboard_style"
-        private const val KEY_FLICK_GUIDE = "flick_guide_style"
-        private const val KEY_SYMBOL_ALL_DIRECTIONS = "symbol_all_directions"
         const val DEFAULT_BACKGROUND_OPACITY = 0.45f
         const val DEFAULT_KEY_HEIGHT_SCALE = 1.06f
         const val MIN_KEY_HEIGHT_SCALE = 0.7f
