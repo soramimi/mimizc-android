@@ -12,11 +12,25 @@ enum class QwertyPlane(val id: String, val style: InputStyle) {
     internal fun decode(text: String): KeyboardLayout {
         val layout = Json.decodeFromString<KeyboardLayout>(text)
         require(layout.id == id && layout.inputStyle == style)
-        require(layout.rows.isNotEmpty() && layout.rows.all { row ->
-            row.keys.isNotEmpty()
-        })
+        val ids = mutableSetOf<String>()
+        require(layout.label.isNotBlank() && layout.rows.isNotEmpty())
+        for (row in layout.rows) {
+            require(row.keys.isNotEmpty() && row.weight.isFinite() && row.weight > 0f)
+            require(row.padStart >= 0f && row.padEnd >= 0f && row.totalWeight.isFinite())
+            for (key in row.keys) {
+                require(key.id.isNotBlank() && ids.add(key.id)) { "Invalid or duplicate key ID in $id: ${key.id}" }
+                require(key.label.isNotBlank() && key.weight.isFinite() && key.weight > 0f) { "Invalid key: ${key.id}" }
+                when (val action = key.action) {
+                    is KeyAction.Input -> require(action.text.isNotEmpty())
+                    is KeyAction.InsertSymbol -> require(action.text.isNotEmpty())
+                    KeyAction.Shift -> require(this == ASCII && !key.repeatable)
+                    is KeyAction.SwitchLayout -> require(!key.repeatable)
+                    else -> Unit
+                }
+            }
+        }
         val destinations = layout.rows.flatMap { it.keys }.mapNotNull {
-            (it.center.action as? KeyAction.SwitchLayout)?.layoutId
+            (it.action as? KeyAction.SwitchLayout)?.layoutId
         }
         require(destinations.all { fromId(it) != null })
         // Both symbol pages must offer a direct return to Latin; Latin leads back to kana.

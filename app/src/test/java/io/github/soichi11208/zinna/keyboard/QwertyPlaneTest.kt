@@ -31,7 +31,7 @@ class QwertyPlaneTest {
         val source = asset(kana)
         for (bad in listOf("{", asset(QwertyPlane.ASCII),
             source.replace("QWERTY_HIRAGANA", "FLICK_HIRAGANA"),
-            source.replaceFirst("\"center\"", "\"left\": null, \"center\""),
+            source.replaceFirst("\"action\"", "\"left\": null, \"action\""),
             source.replace("qwerty_kana", "flick_kana"))) {
             assertThrows(IllegalArgumentException::class.java) { kana.decode(bad) }
         }
@@ -41,7 +41,7 @@ class QwertyPlaneTest {
     fun bothSymbolPagesReturnThroughLatinToKana() {
         fun targets(plane: QwertyPlane) = plane.decode(asset(plane)).rows
             .flatMap { it.keys }
-            .mapNotNull { (it.center.action as? KeyAction.SwitchLayout)?.layoutId }.toSet()
+            .mapNotNull { (it.action as? KeyAction.SwitchLayout)?.layoutId }.toSet()
         assertEquals(setOf("qwerty_ascii"), targets(QwertyPlane.KANA))
         assertEquals(setOf("qwerty_kana", "qwerty_symbol"), targets(QwertyPlane.ASCII))
         assertEquals(setOf("qwerty_ascii", "qwerty_symbol2"), targets(QwertyPlane.SYMBOL))

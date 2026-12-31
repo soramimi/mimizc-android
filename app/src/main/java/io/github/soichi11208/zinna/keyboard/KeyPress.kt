@@ -6,18 +6,18 @@ internal class KeyPress {
     var key: KeySpec? = null
         private set
 
-    fun start(id: Int, spec: KeySpec): KeyOutput? {
+    fun start(id: Int, spec: KeySpec): KeyAction? {
         pointerId = id
         key = spec
-        return spec.center.takeIf { spec.repeatable }
+        return spec.action.takeIf { spec.repeatable }
     }
 
     fun owns(id: Int): Boolean = pointerId == id
 
-    fun finish(): KeyOutput? {
+    fun finish(): KeyAction? {
         val pending = key
         cancel()
-        return pending?.takeUnless { it.repeatable }?.center
+        return pending?.takeUnless { it.repeatable }?.action
     }
 
     fun cancel() {

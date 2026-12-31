@@ -17,20 +17,20 @@ class QwertyInputTest {
         for (plane in listOf(QwertyPlane.KANA, QwertyPlane.ASCII)) {
             val keys = keys(plane)
             for (letter in 'a'..'z') {
-                val key = keys.single { it.faceLabel == letter.toString() }
-                assertEquals(KeyAction.Input(letter.toString()), key.center.action)
+                val key = keys.single { it.label == letter.toString() }
+                assertEquals(KeyAction.Input(letter.toString()), key.action)
             }
-            assertEquals(plane == QwertyPlane.ASCII, keys.any { it.center.action == KeyAction.Shift })
-            assertEquals(plane == QwertyPlane.KANA, keys.any { it.center.action == KeyAction.Convert })
+            assertEquals(plane == QwertyPlane.ASCII, keys.any { it.action == KeyAction.Shift })
+            assertEquals(plane == QwertyPlane.KANA, keys.any { it.action == KeyAction.Convert })
         }
     }
 
     @Test
     fun symbolKeysInsertVerbatimIncludingAllDigits() {
-        val digits = keys(QwertyPlane.SYMBOL).take(10).map { it.center.action }
+        val digits = keys(QwertyPlane.SYMBOL).take(10).map { it.action }
         assertEquals("1234567890".map { KeyAction.InsertSymbol(it.toString()) }, digits)
         for (plane in listOf(QwertyPlane.SYMBOL, QwertyPlane.SYMBOL2)) {
-            val actions = keys(plane).map { it.center.action }
+            val actions = keys(plane).map { it.action }
             assertFalse(actions.any { it is KeyAction.Input })
             assertTrue(KeyAction.Space in actions)
         }
@@ -40,21 +40,21 @@ class QwertyInputTest {
     fun backspaceRepeatsAndEnterDoesNotRepeatOnEveryPlane() {
         for (plane in QwertyPlane.entries) {
             val keys = keys(plane)
-            assertTrue(keys.single { it.center.action == KeyAction.Backspace }.repeatable)
-            assertFalse(keys.single { it.center.action == KeyAction.Enter }.repeatable)
+            assertTrue(keys.single { it.action == KeyAction.Backspace }.repeatable)
+            assertFalse(keys.single { it.action == KeyAction.Enter }.repeatable)
         }
     }
 
     @Test
     fun shiftCanBeUsedOnceOrLocked() {
-        val letter = keys(QwertyPlane.ASCII).single { it.faceLabel == "m" }.center
+        val letter = keys(QwertyPlane.ASCII).single { it.label == "m" }.action
         val once = ShiftState.OFF.toggle()
-        assertEquals(KeyAction.Input("M"), once.applyTo(letter).action)
+        assertEquals(KeyAction.Input("M"), once.applyTo(letter))
         assertEquals(once, once.after(KeyAction.Backspace))
-        assertEquals(ShiftState.OFF, once.after(letter.action))
+        assertEquals(ShiftState.OFF, once.after(letter))
         val locked = once.toggle()
-        assertEquals(ShiftState.LOCKED, locked.after(letter.action))
-        assertEquals(KeyAction.Input("M"), locked.applyTo(letter).action)
+        assertEquals(ShiftState.LOCKED, locked.after(letter))
+        assertEquals(KeyAction.Input("M"), locked.applyTo(letter))
         assertEquals(letter, locked.toggle().applyTo(letter))
     }
 
@@ -62,14 +62,14 @@ class QwertyInputTest {
     fun overlappingThumbsCommitInOrderAndIgnoreOldRelease() {
         val press = KeyPress()
         val letters = keys(QwertyPlane.KANA)
-        val first = letters.single { it.faceLabel == "k" }
-        val second = letters.single { it.faceLabel == "a" }
+        val first = letters.single { it.label == "k" }
+        val second = letters.single { it.label == "a" }
         assertEquals(null, press.start(4, first))
-        assertEquals(first.center, press.finish())
+        assertEquals(first.action, press.finish())
         assertEquals(null, press.start(7, second))
         assertFalse(press.owns(4))
         assertTrue(press.owns(7))
-        assertEquals(second.center, press.finish())
+        assertEquals(second.action, press.finish())
         assertEquals(null, press.finish())
     }
 
@@ -77,8 +77,8 @@ class QwertyInputTest {
     fun repeatedBackspaceEmitsOnPressWithNoExtraDeleteOnRelease() {
         val press = KeyPress()
         for (plane in QwertyPlane.entries) {
-            val delete = keys(plane).single { it.center.action == KeyAction.Backspace }
-            assertEquals(delete.center, press.start(0, delete))
+            val delete = keys(plane).single { it.action == KeyAction.Backspace }
+            assertEquals(delete.action, press.start(0, delete))
             assertEquals(null, press.finish())
             assertFalse(press.owns(0))
         }
@@ -88,14 +88,14 @@ class QwertyInputTest {
     fun cancelledSymbolIsDiscardedAndRepeatedTapsAreIndependent() {
         val press = KeyPress()
         for (plane in listOf(QwertyPlane.SYMBOL, QwertyPlane.SYMBOL2)) {
-            for (key in keys(plane).filter { it.center.action is KeyAction.InsertSymbol }) {
+            for (key in keys(plane).filter { it.action is KeyAction.InsertSymbol }) {
                 assertEquals(null, press.start(0, key))
                 press.cancel()
                 assertFalse(press.owns(0))
                 assertEquals(null, press.finish())
                 repeat(2) {
                     assertEquals(null, press.start(0, key))
-                    assertEquals(key.center, press.finish())
+                    assertEquals(key.action, press.finish())
                 }
             }
         }

@@ -5,52 +5,52 @@
   "rows": [
     {
       "keys": [
-        {"weight": 1.0, "center": {"label": "1", "action": {"type": "symbol", "text": "1"}}},
-        {"weight": 1.0, "center": {"label": "2", "action": {"type": "symbol", "text": "2"}}},
-        {"weight": 1.0, "center": {"label": "3", "action": {"type": "symbol", "text": "3"}}},
-        {"weight": 1.0, "center": {"label": "4", "action": {"type": "symbol", "text": "4"}}},
-        {"weight": 1.0, "center": {"label": "5", "action": {"type": "symbol", "text": "5"}}},
-        {"weight": 1.0, "center": {"label": "6", "action": {"type": "symbol", "text": "6"}}},
-        {"weight": 1.0, "center": {"label": "7", "action": {"type": "symbol", "text": "7"}}},
-        {"weight": 1.0, "center": {"label": "8", "action": {"type": "symbol", "text": "8"}}},
-        {"weight": 1.0, "center": {"label": "9", "action": {"type": "symbol", "text": "9"}}},
-        {"weight": 1.0, "center": {"label": "0", "action": {"type": "symbol", "text": "0"}}}
+        {"id": "digit_1", "label": "1", "action": {"type": "symbol", "text": "1"}},
+        {"id": "digit_2", "label": "2", "action": {"type": "symbol", "text": "2"}},
+        {"id": "digit_3", "label": "3", "action": {"type": "symbol", "text": "3"}},
+        {"id": "digit_4", "label": "4", "action": {"type": "symbol", "text": "4"}},
+        {"id": "digit_5", "label": "5", "action": {"type": "symbol", "text": "5"}},
+        {"id": "digit_6", "label": "6", "action": {"type": "symbol", "text": "6"}},
+        {"id": "digit_7", "label": "7", "action": {"type": "symbol", "text": "7"}},
+        {"id": "digit_8", "label": "8", "action": {"type": "symbol", "text": "8"}},
+        {"id": "digit_9", "label": "9", "action": {"type": "symbol", "text": "9"}},
+        {"id": "digit_0", "label": "0", "action": {"type": "symbol", "text": "0"}}
       ]
     },
     {
       "keys": [
-        {"weight": 1.0, "center": {"label": "@", "action": {"type": "symbol", "text": "@"}}},
-        {"weight": 1.0, "center": {"label": "#", "action": {"type": "symbol", "text": "#"}}},
-        {"weight": 1.0, "center": {"label": "$", "action": {"type": "symbol", "text": "$"}}},
-        {"weight": 1.0, "center": {"label": "_", "action": {"type": "symbol", "text": "_"}}},
-        {"weight": 1.0, "center": {"label": "&", "action": {"type": "symbol", "text": "&"}}},
-        {"weight": 1.0, "center": {"label": "-", "action": {"type": "symbol", "text": "-"}}},
-        {"weight": 1.0, "center": {"label": "+", "action": {"type": "symbol", "text": "+"}}},
-        {"weight": 1.0, "center": {"label": "(", "action": {"type": "symbol", "text": "("}}},
-        {"weight": 1.0, "center": {"label": ")", "action": {"type": "symbol", "text": ")"}}},
-        {"weight": 1.0, "center": {"label": "/", "action": {"type": "symbol", "text": "/"}}}
+        {"id": "u0040", "label": "@", "action": {"type": "symbol", "text": "@"}},
+        {"id": "u0023", "label": "#", "action": {"type": "symbol", "text": "#"}},
+        {"id": "u0024", "label": "$", "action": {"type": "symbol", "text": "$"}},
+        {"id": "u005f", "label": "_", "action": {"type": "symbol", "text": "_"}},
+        {"id": "u0026", "label": "&", "action": {"type": "symbol", "text": "&"}},
+        {"id": "u002d", "label": "-", "action": {"type": "symbol", "text": "-"}},
+        {"id": "u002b", "label": "+", "action": {"type": "symbol", "text": "+"}},
+        {"id": "u0028", "label": "(", "action": {"type": "symbol", "text": "("}},
+        {"id": "u0029", "label": ")", "action": {"type": "symbol", "text": ")"}},
+        {"id": "u002f", "label": "/", "action": {"type": "symbol", "text": "/"}}
       ]
     },
     {
       "keys": [
-        {"weight": 1.5, "center": {"label": "=\\<", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}}, "style": "MODIFIER"},
-        {"weight": 1.0, "center": {"label": "*", "action": {"type": "symbol", "text": "*"}}},
-        {"weight": 1.0, "center": {"label": "\"", "action": {"type": "symbol", "text": "\""}}},
-        {"weight": 1.0, "center": {"label": "'", "action": {"type": "symbol", "text": "'"}}},
-        {"weight": 1.0, "center": {"label": ":", "action": {"type": "symbol", "text": ":"}}},
-        {"weight": 1.0, "center": {"label": ";", "action": {"type": "symbol", "text": ";"}}},
-        {"weight": 1.0, "center": {"label": "!", "action": {"type": "symbol", "text": "!"}}},
-        {"weight": 1.0, "center": {"label": "?", "action": {"type": "symbol", "text": "?"}}},
-        {"weight": 1.5, "center": {"label": "⌫", "action": {"type": "backspace"}}, "repeatable": true, "style": "MODIFIER"}
+        {"id": "to_symbol2", "label": "=\\<", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}, "weight": 1.5, "style": "MODIFIER"},
+        {"id": "u002a", "label": "*", "action": {"type": "symbol", "text": "*"}},
+        {"id": "u0022", "label": "\"", "action": {"type": "symbol", "text": "\""}},
+        {"id": "u0027", "label": "'", "action": {"type": "symbol", "text": "'"}},
+        {"id": "u003a", "label": ":", "action": {"type": "symbol", "text": ":"}},
+        {"id": "u003b", "label": ";", "action": {"type": "symbol", "text": ";"}},
+        {"id": "u0021", "label": "!", "action": {"type": "symbol", "text": "!"}},
+        {"id": "u003f", "label": "?", "action": {"type": "symbol", "text": "?"}},
+        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.5, "repeatable": true, "style": "MODIFIER"}
       ]
     },
     {
       "keys": [
-        {"weight": 1.5, "center": {"label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}}, "style": "MODIFIER"},
-        {"weight": 1.0, "center": {"label": ",", "action": {"type": "symbol", "text": ","}}},
-        {"weight": 4.5, "center": {"label": "␣", "action": {"type": "space"}}, "repeatable": true},
-        {"weight": 1.0, "center": {"label": ".", "action": {"type": "symbol", "text": "."}}},
-        {"weight": 2.0, "center": {"label": "↵", "action": {"type": "enter"}}, "style": "ACTION"}
+        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.5, "style": "MODIFIER"},
+        {"id": "u002c", "label": ",", "action": {"type": "symbol", "text": ","}},
+        {"id": "space", "label": "␣", "action": {"type": "space"}, "weight": 4.5, "repeatable": true},
+        {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
+        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 2.0, "style": "ACTION"}
       ]
     }
   ]

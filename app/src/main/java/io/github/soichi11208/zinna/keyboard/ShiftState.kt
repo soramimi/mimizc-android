@@ -13,11 +13,14 @@ internal enum class ShiftState {
     fun after(action: KeyAction): ShiftState =
         if (this == ONCE && action is KeyAction.Input) OFF else this
 
-    fun applyTo(output: KeyOutput): KeyOutput {
-        val action = output.action
-        if (this == OFF || action !is KeyAction.Input) return output
-        val upper = action.text.uppercase()
-        if (upper == action.text) return output
-        return output.copy(label = upper, action = KeyAction.Input(upper))
+    fun applyTo(action: KeyAction): KeyAction =
+        if (this != OFF && action is KeyAction.Input) KeyAction.Input(action.text.uppercase())
+        else action
+
+    fun labelFor(key: KeySpec): String = when {
+        this == OFF -> key.label
+        key.action == KeyAction.Shift -> if (this == ONCE) "⬆" else "⇪"
+        key.action is KeyAction.Input -> key.label.uppercase()
+        else -> key.label
     }
 }

@@ -34,7 +34,7 @@ class LayoutParseTest {
     fun shiftOnlyOnLatinPlanes() {
         for ((name, layout) in layouts()) {
             val hasShift = layout.rows.any { row ->
-                row.keys.any { it.center.action is KeyAction.Shift }
+                row.keys.any { it.action is KeyAction.Shift }
             }
             if (hasShift) {
                 assertEquals(

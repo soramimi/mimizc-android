@@ -18,7 +18,6 @@ import io.github.soichi11208.zinna.R
 import io.github.soichi11208.zinna.keyboard.CandidateStripView
 import io.github.soichi11208.zinna.keyboard.QwertyKeyboardView
 import io.github.soichi11208.zinna.keyboard.KeyAction
-import io.github.soichi11208.zinna.keyboard.KeyOutput
 import io.github.soichi11208.zinna.keyboard.KeyboardLayout
 import io.github.soichi11208.zinna.keyboard.KeyboardPanelView
 import io.github.soichi11208.zinna.keyboard.LayoutRepository
@@ -32,7 +31,7 @@ import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.KeyEvent
 /**
  * The input method itself.
  *
- * Responsibilities are kept narrow on purpose: translate [KeyOutput]s into mozc calls, and push
+ * Responsibilities are kept narrow on purpose: translate [KeyAction]s into mozc calls, and push
  * mozc's resulting [MozcSession.State] into the editor and the candidate strip. Key geometry
  * lives in [QwertyKeyboardView], conversion lives in mozc, and layout data lives in
  * [LayoutRepository].
@@ -158,7 +157,7 @@ class ZinnaImeService : InputMethodService() {
         val keyboard = QwertyKeyboardView(this).apply {
             theme = this@ZinnaImeService.theme
             layout = loaded
-            listener = QwertyKeyboardView.OnKeyOutputListener(::onKeyOutput)
+            listener = QwertyKeyboardView.OnKeyActionListener(::onKeyAction)
         }
 
         root.addView(
@@ -253,8 +252,8 @@ class ZinnaImeService : InputMethodService() {
         super.onDestroy()
     }
 
-    private fun onKeyOutput(output: KeyOutput) {
-        when (val action = output.action) {
+    private fun onKeyAction(action: KeyAction) {
+        when (action) {
             is KeyAction.Input -> {
                 refreshClientContext()
                 endTogglingIfRepeat(action.text)
@@ -279,6 +278,19 @@ class ZinnaImeService : InputMethodService() {
 
             is KeyAction.Enter -> handleEnter()
 
+            KeyAction.CursorLeft, KeyAction.CursorRight -> {
+                val left = action == KeyAction.CursorLeft
+                if (isComposing) {
+                    val key = if (left) KeyEvent.SpecialKey.LEFT else KeyEvent.SpecialKey.RIGHT
+                    render(session.sendSpecialKey(key))
+                } else {
+                    clientContextValid = false
+                    val code = if (left) android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                        else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                    sendDownUpKeyEvents(code)
+                }
+            }
+
             is KeyAction.SwitchLayout -> switchLayout(action.layoutId)
 
             // Consumed by the keyboard view, which owns the shift state because it has to draw it.
@@ -286,7 +298,7 @@ class ZinnaImeService : InputMethodService() {
             is KeyAction.Shift -> Log.w(TAG, "shift reached the service; view did not consume it")
         }
         // Anything that is not a character ends the run, so the key after it starts a new one.
-        if (output.action !is KeyAction.Input) lastTableKey = null
+        if (action !is KeyAction.Input) lastTableKey = null
     }
 
     /**

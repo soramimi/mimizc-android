@@ -38,23 +38,14 @@ data class KeyRow(
 
 @Serializable
 data class KeySpec(
-    /** Horizontal share of the row. */
-    val weight: Float = 1f,
-    val center: KeyOutput,
-    /** Overrides the label drawn on the key face; defaults to [center]'s label. */
-    val label: String? = null,
-    /** Holding the key repeats it (backspace). */
-    val repeatable: Boolean = false,
-    /** Visual role, so themes can style modifiers differently from character keys. */
-    val style: KeyStyle = KeyStyle.CHARACTER,
-) {
-    val faceLabel: String get() = label ?: center.label
-}
-
-@Serializable
-data class KeyOutput(
+    /** Stable within a plane. Moving a key or changing its face leaves its ID intact. */
+    val id: String,
     val label: String,
     val action: KeyAction,
+    /** Relative width, in the same units as the end pads. */
+    val weight: Float = 1f,
+    val repeatable: Boolean = false,
+    val style: KeyStyle = KeyStyle.CHARACTER,
 )
 
 @Serializable
@@ -69,7 +60,7 @@ sealed interface KeyAction {
     @SerialName("symbol")
     data class InsertSymbol(val text: String) : KeyAction
 
-    /** Undoes the last commit, restoring it to a composition that can be re-converted. */
+    /** Request undo from the editor. */
     @Serializable
     @SerialName("undo")
     data object Undo : KeyAction
@@ -83,10 +74,18 @@ sealed interface KeyAction {
     data object Enter : KeyAction
 
     @Serializable
+    @SerialName("cursor_left")
+    data object CursorLeft : KeyAction
+
+    @Serializable
+    @SerialName("cursor_right")
+    data object CursorRight : KeyAction
+
+    @Serializable
     @SerialName("space")
     data object Space : KeyAction
 
-    /** Convert the current composition, or insert a full-width space when idle. */
+    /** Convert the current composition, or handle Enter when idle. */
     @Serializable
     @SerialName("convert")
     data object Convert : KeyAction

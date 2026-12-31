@@ -16,11 +16,11 @@ class QwertyKeyboardView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    fun interface OnKeyOutputListener {
-        fun onKeyOutput(output: KeyOutput)
+    fun interface OnKeyActionListener {
+        fun onKeyAction(action: KeyAction)
     }
 
-    var listener: OnKeyOutputListener? = null
+    var listener: OnKeyActionListener? = null
 
     var theme: KeyboardTheme = KeyboardTheme.Default
         set(value) {
@@ -136,7 +136,7 @@ class QwertyKeyboardView @JvmOverloads constructor(
             }
             if (paint != null) canvas.drawRoundRect(placed.bounds, radius, radius, paint)
             val baseline = placed.bounds.centerY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
-            canvas.drawText(faceLabel(placed.spec), placed.bounds.centerX(), baseline, labelPaint)
+            canvas.drawText(shift.labelFor(placed.spec), placed.bounds.centerX(), baseline, labelPaint)
         }
     }
 
@@ -182,43 +182,26 @@ class QwertyKeyboardView @JvmOverloads constructor(
         }
     }
 
-    private fun emit(output: KeyOutput) {
-        if (output.action is KeyAction.Shift) {
+    private fun emit(action: KeyAction) {
+        if (action is KeyAction.Shift) {
             // Tap cycles off → once → locked, the way every phone keyboard does it. Consumed here:
             // the service has nothing to do with it and never sees the key.
             shift = shift.toggle()
             invalidate()
             return
         }
-        listener?.onKeyOutput(shift.applyTo(output))
-        val next = shift.after(output.action)
+        listener?.onKeyAction(shift.applyTo(action))
+        val next = shift.after(action)
         if (shift != next) {
             shift = next
             invalidate()
         }
     }
 
-    /**
-     * What to draw on a key face, which under shift is not what the layout says.
-     *
-     * The shift key itself reports the state rather than a fixed glyph — without that, a latched
-     * shift is invisible and the next capital looks like a bug.
-     */
-    private fun faceLabel(spec: KeySpec): String {
-        if (spec.center.action is KeyAction.Shift) {
-            return when (shift) {
-                ShiftState.OFF -> spec.faceLabel
-                ShiftState.ONCE -> SHIFT_ONCE_LABEL
-                ShiftState.LOCKED -> SHIFT_LOCKED_LABEL
-            }
-        }
-        return if (shift == ShiftState.OFF) spec.faceLabel else spec.faceLabel.uppercase()
-    }
-
     private fun scheduleRepeat(key: KeySpec) {
         val runnable = object : Runnable {
             override fun run() {
-                listener?.onKeyOutput(key.center)
+                emit(key.action)
                 if (theme.hapticFeedback) {
                     performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
                 }
@@ -241,9 +224,6 @@ class QwertyKeyboardView @JvmOverloads constructor(
     }
 
     companion object {
-        /** Filled arrow while shift is armed for one letter, underlined arrow while it is locked. */
-        private const val SHIFT_ONCE_LABEL = "⬆"
-        private const val SHIFT_LOCKED_LABEL = "⇪"
         /** How long the key must be held before it starts repeating. */
         private const val REPEAT_DELAY_MS = 400L
 
