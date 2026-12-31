@@ -42,12 +42,15 @@ class ImeCompatibilityTest {
     }
 
     private fun tap(id: String) {
+        touch(id, MotionEvent.ACTION_DOWN)
+        touch(id, MotionEvent.ACTION_UP)
+    }
+
+    private fun touch(id: String, action: Int) {
         val key = keyboard.layout!!.placeKeys(keyboard.width, keyboard.height, 0f).single { it.spec.id == id }
-        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            val event = MotionEvent.obtain(0, 0, action, key.centerX, key.centerY, 0)
-            keyboard.dispatchTouchEvent(event)
-            event.recycle()
-        }
+        val event = MotionEvent.obtain(0, 0, action, key.centerX, key.centerY, 0)
+        keyboard.dispatchTouchEvent(event)
+        event.recycle()
     }
 
     @Test
@@ -125,5 +128,55 @@ class ImeCompatibilityTest {
         tap("enter")
         assertEquals(EditorInfo.IME_ACTION_SEARCH, action)
         assertEquals("", search.text.toString())
+    }
+
+    private fun render(state: MozcSession.State?) {
+        org.robolectric.util.ReflectionHelpers.callInstanceMethod<Unit>(
+            ime, "render",
+            org.robolectric.util.ReflectionHelpers.ClassParameter.from(MozcSession.State::class.java, state),
+        )
+    }
+
+    private fun showComposition() {
+        render(MozcSession.State(
+            preedit = "にほん", preeditCursor = 3,
+            candidates = listOf(MozcSession.Candidate(9, "日本")), focusedCandidateIndex = 0,
+        ))
+    }
+
+    private fun hasCandidate(): Boolean {
+        val found = arrayListOf<View>()
+        panel.findViewsWithText(found, "日本", View.FIND_VIEWS_WITH_TEXT)
+        return found.isNotEmpty()
+    }
+
+    @Test
+    fun lostResponseFinishesCompositionAndRemovesCandidates() {
+        val editor = EditText(RuntimeEnvironment.getApplication())
+        start(editor)
+        showComposition()
+        assertEquals("にほん", editor.text.toString())
+        assertEquals(true, hasCandidate())
+        render(null)
+        assertEquals(false, hasCandidate())
+        assertEquals(-1, android.view.inputmethod.BaseInputConnection.getComposingSpanStart(editor.text))
+        tap("digit_5")
+        assertEquals("にほん5", editor.text.toString())
+    }
+
+    @Test
+    fun crossingEditorsClearsCompositionCandidatesAndHeldKey() {
+        val first = EditText(RuntimeEnvironment.getApplication())
+        start(first)
+        showComposition()
+        touch("digit_7", MotionEvent.ACTION_DOWN)
+        ime.onFinishInputView(true)
+        ime.onFinishInput()
+        val second = EditText(RuntimeEnvironment.getApplication())
+        start(second)
+        touch("digit_7", MotionEvent.ACTION_UP)
+        assertEquals(false, hasCandidate())
+        assertEquals("", second.text.toString())
+        assertEquals("にほん", first.text.toString())
     }
 }

@@ -217,6 +217,13 @@ class QwertyKeyboardView @JvmOverloads constructor(
         repeatRunnable = null
     }
 
+    fun resetInput() {
+        press.cancel()
+        cancelRepeat()
+        shift = ShiftState.OFF
+        invalidate()
+    }
+
     override fun onDetachedFromWindow() {
         press.cancel()
         cancelRepeat()

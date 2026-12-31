@@ -197,6 +197,7 @@ class ZinnaImeService : InputMethodService() {
         if (settings.revision != builtFromRevision) {
             setInputView(onCreateInputView())
         }
+        keyboardView?.resetInput()
         if (!restarting) session.resetContext()
         // Special keys may arrive before the first character in a new editor.
         session.clientContext = editorContext(info?.inputType ?: 0) { null }
@@ -245,8 +246,15 @@ class ZinnaImeService : InputMethodService() {
         }
     }
 
+    override fun onFinishInputView(finishingInput: Boolean) {
+        keyboardView?.resetInput()
+        super.onFinishInputView(finishingInput)
+    }
+
     override fun onFinishInput() {
         super.onFinishInput()
+        keyboardView?.resetInput()
+        session.clientContext = null
         // Anything half-composed at this point can no longer be committed anywhere sensible.
         session.resetContext()
         currentInputConnection?.finishComposingText()
@@ -553,6 +561,9 @@ class ZinnaImeService : InputMethodService() {
     private fun recoverFromLostSession(ic: android.view.inputmethod.InputConnection) {
         Log.w(TAG, "no response from mozc; finishing the composition and resetting state")
         if (isComposing) ic.finishComposingText()
+        session.resetContext()
+        session.clientContext = null
+        clientContextValid = false
         isComposing = false
         lastTableKey = null
         showIdleActions()
