@@ -1,5 +1,6 @@
 package io.github.soichi11208.zinna.ime
 
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -229,5 +230,19 @@ class ImeCompatibilityTest {
         val modes = arrayListOf<View>()
         panel.findViewsWithText(modes, "かな", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
         assertEquals(1, modes.size)
+    }
+
+    @Test
+    fun physicalLetterIsPassedThroughToEditor() {
+        val editor = EditText(RuntimeEnvironment.getApplication())
+        start(editor)
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            val key = KeyEvent(action, KeyEvent.KEYCODE_A)
+            val consumed = if (action == KeyEvent.ACTION_DOWN) ime.onKeyDown(key.keyCode, key)
+                else ime.onKeyUp(key.keyCode, key)
+            assertEquals(false, consumed)
+            editor.dispatchKeyEvent(key)
+        }
+        assertEquals("a", editor.text.toString())
     }
 }
