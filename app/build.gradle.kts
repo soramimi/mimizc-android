@@ -110,7 +110,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(libs.robolectric)
 }
 
 // JVM tests read the bundled JSON directly. A layout-only edit must invalidate their results.
