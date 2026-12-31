@@ -7,14 +7,7 @@ import io.github.soichi11208.zinna.theme.MaterialYouTheme
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/**
- * Loads layouts and themes, preferring user-supplied files over the bundled defaults.
- *
- * Lookup order for both kinds of resource is user directory first, then assets. That single rule is
- * what makes the app customizable without a theme editor: dropping `layouts/flick_kana.json` into
- * the app's files directory overrides the shipped layout of the same id, and deleting it restores
- * the default. The in-app editor, when it lands, is just a writer for these same files.
- */
+/** Layouts are bundled only. Theme overrides remain independent. */
 class LayoutRepository(private val context: Context) {
 
     private val json = Json {
@@ -26,16 +19,18 @@ class LayoutRepository(private val context: Context) {
     private val layoutsDir = File(context.filesDir, LAYOUTS_DIR)
     private val themesDir = File(context.filesDir, THEMES_DIR)
 
-    fun loadLayout(id: String): KeyboardLayout? =
-        readOverridable("$LAYOUTS_DIR/$id.json", layoutsDir, "$id.json")
-            ?.let { decode(it, "layout $id") { text -> json.decodeFromString<KeyboardLayout>(text) } }
+    fun loadLayout(plane: QwertyPlane): KeyboardLayout? {
+        val path = "$LAYOUTS_DIR/${plane.id}.json"
+        return runCatching {
+            context.assets.open(path).bufferedReader().use { plane.decode(it.readText()) }
+        }.onFailure { Log.e(TAG, "Invalid bundled layout $path", it) }.getOrNull()
+    }
 
     fun loadTheme(id: String): KeyboardTheme? =
         readOverridable("$THEMES_DIR/$id.json", themesDir, "$id.json")
             ?.let { decode(it, "theme $id") { text -> json.decodeFromString<KeyboardTheme>(text) } }
 
-    /** Ids of every layout available, user overrides and bundled defaults merged. */
-    fun availableLayoutIds(): List<String> = availableIds(LAYOUTS_DIR, layoutsDir)
+    fun availableLayoutIds(): List<String> = QwertyPlane.entries.map { it.id }
 
     /**
      * Bundled and user themes, plus the dynamic Material You theme. That one has no file behind it
@@ -93,6 +88,5 @@ class LayoutRepository(private val context: Context) {
         private const val TAG = "LayoutRepository"
         const val LAYOUTS_DIR = "layouts"
         const val THEMES_DIR = "themes"
-        const val DEFAULT_LAYOUT_ID = "flick_kana"
     }
 }

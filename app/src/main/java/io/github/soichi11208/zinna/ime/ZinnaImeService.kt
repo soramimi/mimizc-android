@@ -145,8 +145,8 @@ class ZinnaImeService : InputMethodService() {
     }
 
     override fun onCreateInputView(): View {
-        val loaded = repository.loadLayout(QwertyPlane.KANA.id)
-            ?: repository.loadLayout(QwertyPlane.ASCII.id)
+        val loaded = repository.loadLayout(QwertyPlane.KANA)
+            ?: repository.loadLayout(QwertyPlane.ASCII)
         if (loaded == null) Log.e(TAG, "default layout missing from assets")
         layout = loaded
         theme = resolveTheme()
@@ -562,7 +562,7 @@ class ZinnaImeService : InputMethodService() {
 
     private fun switchLayout(layoutId: String) {
         val plane = QwertyPlane.fromId(layoutId) ?: return
-        val next = repository.loadLayout(plane.id)
+        val next = repository.loadLayout(plane)
         if (next == null) {
             Log.w(TAG, "layout $layoutId not found; staying on ${layout?.id}")
             return
