@@ -252,7 +252,7 @@ val qwerty = keyboard {
 - [x] 初期設定と保存済み設定にかかわらず、12 キー面へ遷移しないようにする。
 - [x] 記号面から必ず適切な QWERTY 面へ戻るようにする。
 - [x] 入力形式選択の設定画面を除去する。
-- [ ] Mozc の QWERTY 用 preedit table と composition mode の切り替えを確認する。
+- [x] Mozc の QWERTY 用 preedit table と composition mode の切り替えを確認する。
 - [ ] 既存の基本入力動作を回帰テストする。
 
 完了条件: ユーザーがフリック入力を選択できず、日本語・英数字・記号の全入力操作が成立する。専用コードの削除はこの状態を確認してから行う。

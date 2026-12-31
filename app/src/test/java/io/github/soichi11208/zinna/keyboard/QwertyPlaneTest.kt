@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.CompositionMode
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Request.SpecialRomanjiTable
 
 class QwertyPlaneTest {
     private fun asset(plane: QwertyPlane) =
@@ -52,6 +54,22 @@ class QwertyPlaneTest {
                 assertThrows(IllegalArgumentException::class.java) {
                     page.decode(asset(page).replace("qwerty_ascii", bad))
                 }
+            }
+        }
+    }
+
+    @Test
+    fun mozcModeFollowsTheBundledPlaneInBothDirections() {
+        val route = listOf(QwertyPlane.KANA, QwertyPlane.ASCII, QwertyPlane.SYMBOL,
+            QwertyPlane.SYMBOL2, QwertyPlane.ASCII, QwertyPlane.KANA)
+        for (plane in route) {
+            val style = plane.decode(asset(plane)).inputStyle
+            if (plane == QwertyPlane.KANA) {
+                assertEquals(SpecialRomanjiTable.QWERTY_MOBILE_TO_HIRAGANA, style.mozcTable)
+                assertEquals(CompositionMode.HIRAGANA, style.mozcCompositionMode)
+            } else {
+                assertEquals(SpecialRomanjiTable.QWERTY_MOBILE_TO_HALFWIDTHASCII, style.mozcTable)
+                assertEquals(CompositionMode.HALF_ASCII, style.mozcCompositionMode)
             }
         }
     }

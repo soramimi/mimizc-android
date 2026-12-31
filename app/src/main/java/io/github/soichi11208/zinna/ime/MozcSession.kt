@@ -6,7 +6,6 @@ import io.github.soichi11208.zinna.mozc.MozcEngine
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoConfig.Config
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCandidateWindow.CandidateAttribute
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCandidateWindow.CandidateWord
-import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.CompositionMode
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Context as MozcContext
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Input
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.KeyEvent
@@ -18,7 +17,7 @@ import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.SessionComma
  * Task-level view of a mozc session: sends key events and session commands, and flattens the
  * [Output] proto into the three things the IME actually renders.
  *
- * The [Request] configured here is what tells mozc it is driving a mobile 12-key surface. Getting
+ * The [Request] configured here is what tells mozc it is driving a mobile QWERTY surface. Getting
  * it wrong is the classic reason a from-scratch mozc client produces desktop-style behaviour on a
  * phone (no mobile prediction, wrong segment sizing), so it is set once at session creation and
  * refreshed whenever the layout's [InputStyle] changes.
@@ -76,10 +75,7 @@ class MozcSession(context: Context) {
         if (style == currentStyle) return
         val engine = engine ?: return
         val request = Request.newBuilder()
-            .setSpecialRomanjiTable(
-                Request.SpecialRomanjiTable.forNumber(style.mozcTableNumber)
-                    ?: Request.SpecialRomanjiTable.DEFAULT_TABLE
-            )
+            .setSpecialRomanjiTable(style.mozcTable)
             .setZeroQuerySuggestion(true)
             .setMixedConversion(true)
             .setUpdateInputModeFromSurroundingText(false)
@@ -106,9 +102,7 @@ class MozcSession(context: Context) {
         engine.sendCommand(
             SessionCommand.newBuilder()
                 .setType(SessionCommand.CommandType.SWITCH_COMPOSITION_MODE)
-                .setCompositionMode(
-                    CompositionMode.forNumber(style.mozcCompositionMode) ?: CompositionMode.HIRAGANA
-                )
+                .setCompositionMode(style.mozcCompositionMode)
                 .build()
         )
         currentStyle = style

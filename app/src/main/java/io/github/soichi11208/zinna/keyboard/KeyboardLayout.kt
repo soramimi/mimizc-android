@@ -2,14 +2,10 @@ package io.github.soichi11208.zinna.keyboard
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.CompositionMode
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Request.SpecialRomanjiTable
 
-/**
- * Declarative keyboard description.
- *
- * Layouts are data, not code: they ship as JSON in assets/layouts/ and users can drop replacements
- * into the app's layouts directory. That is the hinge the whole customization story hangs on — key
- * arrangement, flick assignments and per-key actions are all editable without touching the app.
- */
+/** Bundled JSON specifies placement, labels and actions independently. */
 @Serializable
 data class KeyboardLayout(
     val id: String,
@@ -168,8 +164,8 @@ enum class FlickDirection { CENTER, LEFT, UP, RIGHT, DOWN }
  * key event as a finished kana rather than re-running its own toggle state machine.
  */
 enum class InputStyle(
-    val mozcTableNumber: Int,
-    val mozcCompositionMode: Int,
+    val mozcTable: SpecialRomanjiTable,
+    val mozcCompositionMode: CompositionMode,
     /**
      * Which space to type, both in Mozc and in the client's unconsumed-key fallback.
      *
@@ -181,33 +177,27 @@ enum class InputStyle(
      */
     val fullWidthSpace: Boolean,
 ) {
-    FLICK_HIRAGANA(13, HIRAGANA, fullWidthSpace = true),
-    TOGGLE_FLICK_HIRAGANA(16, HIRAGANA, fullWidthSpace = true),
-    FLICK_HALFWIDTH_ASCII(14, HALF_ASCII, fullWidthSpace = false),
+    FLICK_HIRAGANA(SpecialRomanjiTable.FLICK_TO_HIRAGANA, CompositionMode.HIRAGANA, fullWidthSpace = true),
+    TOGGLE_FLICK_HIRAGANA(SpecialRomanjiTable.TOGGLE_FLICK_TO_HIRAGANA, CompositionMode.HIRAGANA, fullWidthSpace = true),
+    FLICK_HALFWIDTH_ASCII(SpecialRomanjiTable.FLICK_TO_HALFWIDTHASCII, CompositionMode.HALF_ASCII, fullWidthSpace = false),
 
     /**
      * The Gboard-equivalent latin plane: one key per letter group, tapping repeatedly walks
      * a→b→c and the '*' key walks case. Digits live on the down flick.
      */
-    TOGGLE_FLICK_HALFWIDTH_ASCII(17, HALF_ASCII, fullWidthSpace = false),
+    TOGGLE_FLICK_HALFWIDTH_ASCII(SpecialRomanjiTable.TOGGLE_FLICK_TO_HALFWIDTHASCII, CompositionMode.HALF_ASCII, fullWidthSpace = false),
 
     /**
      * The 記号・数字 plane behind Gboard's ☺記 key: digits with the symbol sets flicked off them
      * (1 → ☆♪→, 5 → +×÷, 7 → 「」:). Stays in HIRAGANA so number input still offers the useful
      * conversions — "51" → 5月1日, 5時1分.
      */
-    TOGGLE_FLICK_NUMBER(42, HIRAGANA, fullWidthSpace = false),
+    TOGGLE_FLICK_NUMBER(SpecialRomanjiTable.TOGGLE_FLICK_TO_NUMBER, CompositionMode.HIRAGANA, fullWidthSpace = false),
 
     /** Plain numeric pad with no symbols. Available to custom layouts. */
-    FLICK_NUMBER(43, HALF_ASCII, fullWidthSpace = false),
+    FLICK_NUMBER(SpecialRomanjiTable.FLICK_TO_NUMBER, CompositionMode.HALF_ASCII, fullWidthSpace = false),
 
-    QWERTY_HIRAGANA(20, HIRAGANA, fullWidthSpace = true),
-    QWERTY_HALFWIDTH_ASCII(22, HALF_ASCII, fullWidthSpace = false),
-    GODAN_HIRAGANA(30, HIRAGANA, fullWidthSpace = true),
+    QWERTY_HIRAGANA(SpecialRomanjiTable.QWERTY_MOBILE_TO_HIRAGANA, CompositionMode.HIRAGANA, fullWidthSpace = true),
+    QWERTY_HALFWIDTH_ASCII(SpecialRomanjiTable.QWERTY_MOBILE_TO_HALFWIDTHASCII, CompositionMode.HALF_ASCII, fullWidthSpace = false),
+    GODAN_HIRAGANA(SpecialRomanjiTable.GODAN_TO_HIRAGANA, CompositionMode.HIRAGANA, fullWidthSpace = true),
 }
-
-// mozc.commands.CompositionMode. The romanji table decides what a keystroke transliterates to, but
-// the composition mode decides whether mozc then tries to convert it — leaving a latin plane in
-// HIRAGANA mode gets you kanji candidates for "abc".
-private const val HIRAGANA = 1
-private const val HALF_ASCII = 3

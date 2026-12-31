@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.CompositionMode
 import java.io.File
 
 /** Every bundled layout must deserialize and be internally consistent. */
@@ -108,7 +109,7 @@ class LayoutParseTest {
             if (hasShift) {
                 assertEquals(
                     "$name has shift but is not a latin plane",
-                    3,
+                    CompositionMode.HALF_ASCII,
                     layout.inputStyle.mozcCompositionMode,
                 )
             }
