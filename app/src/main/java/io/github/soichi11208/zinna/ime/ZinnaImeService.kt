@@ -19,6 +19,7 @@ import io.github.soichi11208.zinna.keyboard.CandidateStripView
 import io.github.soichi11208.zinna.keyboard.QwertyKeyboardView
 import io.github.soichi11208.zinna.keyboard.KeyAction
 import io.github.soichi11208.zinna.keyboard.KeyboardLayout
+import io.github.soichi11208.zinna.keyboard.KeyboardSize
 import io.github.soichi11208.zinna.keyboard.KeyboardPanelView
 import io.github.soichi11208.zinna.keyboard.LayoutRepository
 import io.github.soichi11208.zinna.keyboard.QwertyPlane
@@ -151,7 +152,11 @@ class ZinnaImeService : InputMethodService() {
                 }
             }
         }
-        val stripHeight = (theme.keyHeightDp * 0.8f * resources.displayMetrics.density).toInt()
+        val config = resources.configuration
+        val size = KeyboardSize.forWindow(
+            config.screenWidthDp, config.screenHeightDp, loaded?.rows?.size ?: 5, theme.keyHeightDp,
+        )
+        val stripHeight = (size.stripDp * resources.displayMetrics.density).toInt()
         collapsedStripHeight = stripHeight
 
         val keyboard = QwertyKeyboardView(this).apply {

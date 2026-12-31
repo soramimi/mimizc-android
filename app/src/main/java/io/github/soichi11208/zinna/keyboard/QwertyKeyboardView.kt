@@ -52,6 +52,7 @@ class QwertyKeyboardView @JvmOverloads constructor(
     private val keyPressedPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val actionPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val modifierPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var labelSizePx = 0f
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -71,7 +72,7 @@ class QwertyKeyboardView @JvmOverloads constructor(
         modifierPaint.alpha = theme.keyOpacity
         actionPaint.color = theme.actionColor
         labelPaint.color = theme.labelColor
-        labelPaint.textSize = TypedValue.applyDimension(
+        labelSizePx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP, theme.labelSizeSp, resources.displayMetrics,
         )
         // The parent paints the panel — a colour, or the user's background image. Painting it here
@@ -80,8 +81,11 @@ class QwertyKeyboardView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val rowCount = layout?.rows?.size ?: 4
-        val height = (theme.keyHeightDp * resources.displayMetrics.density * rowCount).toInt()
+        val config = resources.configuration
+        val size = KeyboardSize.forWindow(
+            config.screenWidthDp, config.screenHeightDp, layout?.rows?.size ?: 5, theme.keyHeightDp,
+        )
+        val height = (size.keysDp * resources.displayMetrics.density).toInt()
         setMeasuredDimension(width, resolveSize(height, heightMeasureSpec))
     }
 
@@ -110,8 +114,13 @@ class QwertyKeyboardView @JvmOverloads constructor(
             }
             labelPaint.color = if (paint === actionPaint) theme.actionLabelColor else theme.labelColor
             canvas.drawRoundRect(placed.left, placed.top, placed.right, placed.bottom, radius, radius, paint)
+            val label = shift.labelFor(key)
+            val usableWidth = (placed.right - placed.left) * 0.88f
+            labelPaint.textSize = minOf(labelSizePx, (placed.bottom - placed.top) * 0.62f)
+            val measured = labelPaint.measureText(label)
+            if (measured > usableWidth) labelPaint.textSize *= usableWidth / measured
             val baseline = placed.centerY - (labelPaint.descent() + labelPaint.ascent()) / 2f
-            canvas.drawText(shift.labelFor(placed.spec), placed.centerX, baseline, labelPaint)
+            canvas.drawText(label, placed.centerX, baseline, labelPaint)
         }
     }
 
