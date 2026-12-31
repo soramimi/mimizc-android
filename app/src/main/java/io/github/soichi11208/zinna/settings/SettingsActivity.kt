@@ -83,7 +83,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("zinna-IME", style = MaterialTheme.typography.headlineMedium)
+        Text(context.getString(io.github.soichi11208.zinna.R.string.app_name), style = MaterialTheme.typography.headlineMedium)
 
         InfoCard(title = "変換エンジン", body = engineStatus)
         InfoCard(title = "追加辞書", body = describeDictionaries(context))

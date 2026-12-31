@@ -23,7 +23,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.soichi11208.zinna"
+        applicationId = "io.github.soramimi.mimizc"
         minSdk = 24
         targetSdk = 35
         versionCode = 13
