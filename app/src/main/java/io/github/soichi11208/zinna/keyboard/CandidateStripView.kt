@@ -43,6 +43,7 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
     var theme: KeyboardTheme = KeyboardTheme.Default
         set(value) {
             field = value
+            setBackgroundColor(theme.candidateBackgroundColor)
             for (i in 0 until container.childCount) {
                 applyTheme(container.getChildAt(i) as TextView)
             }
@@ -70,7 +71,7 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
         set(value) {
             if (field == value) return
             field = value
-            oneLine.visibility = if (value) GONE else VISIBLE
+            collapsed.visibility = if (value) GONE else VISIBLE
             wrapped.visibility = if (value) VISIBLE else GONE
             // Chips live in exactly one of the two containers, so they move across on every toggle.
             val from = if (value) row else grid
@@ -91,6 +92,30 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
 
     private val grid = FlowLayout(context)
 
+    private val mode = TextView(context).apply {
+        gravity = Gravity.CENTER
+        isSingleLine = true
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setPadding(12.dp, 0, 12.dp, 0)
+    }
+
+    private val Int.dp get() = (this * resources.displayMetrics.density).toInt()
+
+    fun showMode(plane: QwertyPlane, composing: Boolean) {
+        val label = when (plane) {
+            QwertyPlane.KANA -> "かな"
+            QwertyPlane.ASCII -> "ABC"
+            QwertyPlane.SYMBOL -> "記号 1"
+            QwertyPlane.SYMBOL2 -> "記号 2"
+        }
+        if (mode.text == label && mode.isActivated == composing) return
+        mode.text = label
+        mode.isActivated = composing
+        mode.contentDescription = if (composing) "$label、未確定" else label
+        mode.setBackgroundColor(if (composing) theme.actionColor else theme.modifierKeyColor)
+        mode.setTextColor(if (composing) theme.actionLabelColor else theme.labelColor)
+    }
+
     private val oneLine = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         isFillViewport = true
@@ -105,9 +130,13 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
     /** Whichever container is on screen; everything else here works through this. */
     private val container: ViewGroup get() = if (expanded) grid else row
 
+    private val collapsed = LinearLayout(context).apply {
+        addView(mode, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        addView(oneLine, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+    }
+
     init {
-        // Transparent so the panel behind — colour or the user's background image — shows through.
-        addView(oneLine, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(collapsed, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(wrapped, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
@@ -153,7 +182,15 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
             highlight(focusedIndex, true)
             focusedChild = focusedIndex
         }
-        oneLine.scrollTo(0, 0)
+        if (focusedIndex <= 0) {
+            oneLine.scrollTo(0, 0)
+        } else {
+            oneLine.post {
+                if (!expanded && focusedChild == focusedIndex) {
+                    row.getChildAt(focusedIndex)?.let { oneLine.scrollTo(it.left, 0) }
+                }
+            }
+        }
     }
 
     /**
@@ -232,8 +269,10 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
     }
 
     private fun highlight(index: Int, on: Boolean) {
-        val view = container.getChildAt(index) ?: return
-        if (on) view.setBackgroundColor(theme.keyPressedColor) else view.background = null
+        val view = container.getChildAt(index) as? TextView ?: return
+        view.isSelected = on
+        view.setTextColor(if (on) theme.actionLabelColor else theme.candidateTextColor)
+        if (on) view.setBackgroundColor(theme.actionColor) else view.background = null
     }
 
     private fun newChip(): TextView = TextView(context).apply {

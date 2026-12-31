@@ -28,6 +28,24 @@ internal object EnterRouting {
         KEY_EVENT,
     }
 
+    /** Null keeps the layout-defined Enter glyph. */
+    fun labelFor(imeOptions: Int, inputType: Int, composing: Boolean): String? {
+        if (composing) return "確定"
+        return when (targetFor(imeOptions, inputType)) {
+            Target.NEWLINE -> "改行"
+            Target.KEY_EVENT -> null
+            Target.ACTION -> when (imeOptions and EditorInfo.IME_MASK_ACTION) {
+                EditorInfo.IME_ACTION_SEARCH -> "検索"
+                EditorInfo.IME_ACTION_SEND -> "送信"
+                EditorInfo.IME_ACTION_GO -> "移動"
+                EditorInfo.IME_ACTION_DONE -> "完了"
+                EditorInfo.IME_ACTION_NEXT -> "次へ"
+                EditorInfo.IME_ACTION_PREVIOUS -> "前へ"
+                else -> null
+            }
+        }
+    }
+
     fun targetFor(imeOptions: Int, inputType: Int): Target {
         val action = imeOptions and EditorInfo.IME_MASK_ACTION
         val declaresAction =

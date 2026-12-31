@@ -73,9 +73,6 @@ class ZinnaImeService : InputMethodService() {
     /** What the strip is worth when it is not covering the keyboard. */
     private var collapsedStripHeight = 0
 
-    /** The last state mozc rendered, so the expand chip can redraw from it. */
-    private var lastState: MozcSession.State? = null
-
     /**
      * The system-bar insets last dispatched to us.
      *
@@ -181,6 +178,7 @@ class ZinnaImeService : InputMethodService() {
         keyboardView = keyboard
         builtFromRevision = settings.revision
         loaded?.let { session.applyInputStyle(it.inputStyle) }
+        updateEditorState()
         return root
     }
 
@@ -252,6 +250,8 @@ class ZinnaImeService : InputMethodService() {
         session.resetContext()
         currentInputConnection?.finishComposingText()
         lastTableKey = null
+        isComposing = false
+        updateEditorState()
         candidateView?.clear()
     }
 
@@ -412,7 +412,6 @@ class ZinnaImeService : InputMethodService() {
         ic.finishComposingText()
         session.resetContext()
         isComposing = false
-        lastState = null
         lastTableKey = null
         clientContextValid = false
 
@@ -486,6 +485,7 @@ class ZinnaImeService : InputMethodService() {
         layout = next
         keyboardView?.layout = next
         session.applyInputStyle(next.inputStyle)
+        updateEditorState()
     }
 
     /**
@@ -548,12 +548,12 @@ class ZinnaImeService : InputMethodService() {
         placeComposingCaret(ic, state)
 
         isComposing = state.hasComposition
-        lastState = state
 
         if (state.candidates.isEmpty()) {
             candidateView?.expanded = false
             showIdleActions()
         } else {
+            updateEditorState()
             candidateView?.setCandidates(state.candidates, state.focusedCandidateIndex)
         }
     }
@@ -599,7 +599,19 @@ class ZinnaImeService : InputMethodService() {
         showIdleActions()
     }
 
+    private fun updateEditorState() {
+        val info = currentInputEditorInfo
+        val enter = EnterRouting.labelFor(info?.imeOptions ?: 0, info?.inputType ?: 0, isComposing)
+        keyboardView?.showEditorState(isComposing, enter)
+        layout?.let { QwertyPlane.fromId(it.id) }?.let { candidateView?.showMode(it, isComposing) }
+    }
+
     private fun showIdleActions() {
+        updateEditorState()
+        if (isComposing) {
+            candidateView?.setActions(listOf(CandidateStripView.Action("確定") { handleEnter() }))
+            return
+        }
         val undo = CandidateStripView.Action(UNDO_LABEL, R.drawable.ic_undo) { handleUndo() }
         candidateView?.setActions(listOf(undo))
     }

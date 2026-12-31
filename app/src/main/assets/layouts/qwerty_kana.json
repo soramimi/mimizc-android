@@ -49,7 +49,7 @@
     },
     {
       "keys": [
-        {"id": "undo", "label": "↶", "action": {"type": "undo"}, "weight": 1.35, "style": "MODIFIER"},
+        {"id": "long_vowel", "label": "ー", "action": {"type": "input", "text": "-"}, "weight": 1.35, "style": "MODIFIER"},
         {"id": "letter_z", "label": "z", "action": {"type": "input", "text": "z"}},
         {"id": "letter_x", "label": "x", "action": {"type": "input", "text": "x"}},
         {"id": "letter_c", "label": "c", "action": {"type": "input", "text": "c"}},

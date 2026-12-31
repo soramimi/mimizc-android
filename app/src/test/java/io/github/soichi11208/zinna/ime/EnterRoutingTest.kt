@@ -69,4 +69,22 @@ class EnterRoutingTest {
         assertEquals(Target.KEY_EVENT, target(options))
         assertEquals(Target.NEWLINE, target(options, multiLine))
     }
+
+    @Test
+    fun labelMatchesActionAndCompositionTakesPriority() {
+        for ((action, label) in mapOf(
+            EditorInfo.IME_ACTION_SEARCH to "検索",
+            EditorInfo.IME_ACTION_SEND to "送信",
+            EditorInfo.IME_ACTION_NEXT to "次へ",
+            EditorInfo.IME_ACTION_PREVIOUS to "前へ",
+            EditorInfo.IME_ACTION_GO to "移動",
+            EditorInfo.IME_ACTION_DONE to "完了",
+        )) {
+            assertEquals(label, EnterRouting.labelFor(action, multiLine, false))
+            assertEquals("確定", EnterRouting.labelFor(action, multiLine, true))
+            val disabled = action or EditorInfo.IME_FLAG_NO_ENTER_ACTION
+            assertEquals("改行", EnterRouting.labelFor(disabled, multiLine, false))
+            assertEquals(null, EnterRouting.labelFor(disabled, EditorInfo.TYPE_CLASS_TEXT, false))
+        }
+    }
 }

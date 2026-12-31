@@ -119,4 +119,10 @@ class QwertyInputTest {
             assertEquals(center, bottom[4].action)
         }
     }
+
+    @Test
+    fun longVowelGoesThroughMozcWithoutSwitchingPlanes() {
+        val key = keys(QwertyPlane.KANA).single { it.label == "ー" }
+        assertEquals(KeyAction.Input("-"), key.action)
+    }
 }

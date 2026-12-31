@@ -32,6 +32,15 @@ class QwertyKeyboardView @JvmOverloads constructor(
         }
 
     private var shift = ShiftState.OFF
+    private var composing = false
+    private var enterLabel: String? = null
+
+    fun showEditorState(active: Boolean, enter: String?) {
+        if (composing == active && enterLabel == enter) return
+        composing = active
+        enterLabel = enter
+        invalidate()
+    }
 
     var layout: KeyboardLayout? = null
         set(value) {
@@ -114,7 +123,11 @@ class QwertyKeyboardView @JvmOverloads constructor(
             }
             labelPaint.color = if (paint === actionPaint) theme.actionLabelColor else theme.labelColor
             canvas.drawRoundRect(placed.left, placed.top, placed.right, placed.bottom, radius, radius, paint)
-            val label = shift.labelFor(key)
+            val label = when (key.action) {
+                KeyAction.Enter -> enterLabel ?: key.label
+                KeyAction.Convert -> if (composing) "変換" else key.label
+                else -> shift.labelFor(key)
+            }
             val usableWidth = (placed.right - placed.left) * 0.88f
             labelPaint.textSize = minOf(labelSizePx, (placed.bottom - placed.top) * 0.62f)
             val measured = labelPaint.measureText(label)
