@@ -19,6 +19,7 @@ Android 向けのオープンソース日本語 IME [zinna-IME](https://github.c
 - [QWERTY 配列の変更方法](docs/layout.md)
 - [Phase 4 の変更点と検証結果](docs/phase4.md)
 - [Phase 5 の試作配列と実機確認手順](docs/phase5.md)
+- [Phase 6 の品質・互換性検証](docs/phase6.md)
 - [開発計画](PLAN.md)
 - [ライセンスと配布前の確認事項](docs/build.md#ライセンスと配布前の確認)
 

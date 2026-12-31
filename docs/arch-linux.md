@@ -43,3 +43,7 @@ make
 既存の Bazel 9.0.2 を使う場合は `make BAZEL="$(command -v bazel)"` と指定します。Arch の ANDROID_NDK_HOME が別バージョンを指す場合、make は SDK 内の ndk/29.0.14206865 を使います。別の場所にある r29 は `make ANDROID_NDK_HOME=/path/to/ndk` で指定できます。依存関係を取得済みなら `make GRADLE_FLAGS='--offline --no-configuration-cache'` で Gradle の通信を止められます。辞書や Mozc の取得にはこの指定は効きません。
 
 Mozc を直接変更した後など、ネイティブビルドのスクリプトを再実行するには `make -W scripts/build_mozc.sh native` を使います。上流の固定 SHA とパッチ、辞書の詳細は [ビルド資料](build.md)、端末での確認方法は [Phase 2 の記録](phase2.md) を参照してください。
+
+## Android フレームワークの JVM テスト
+
+Phase 6 から `make test` と `make check` は Robolectric も実行します。初回はテスト用の Android ライブラリを Maven Central から取得するので、ネット接続とローカル Maven キャッシュ（通常は `~/.m2/repository`）の空き容量が必要です。実機や AVD は不要です。検証範囲は [Phase 6](phase6.md) を参照してください。

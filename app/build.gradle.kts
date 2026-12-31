@@ -21,6 +21,7 @@ val signing = rootProject.file("keystore.properties").takeIf { it.isFile }?.let 
 android {
     namespace = "io.github.soichi11208.zinna"
     compileSdk = 35
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     defaultConfig {
         applicationId = "io.github.soramimi.mimizc"
@@ -109,6 +110,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
 
 // JVM tests read the bundled JSON directly. A layout-only edit must invalidate their results.
