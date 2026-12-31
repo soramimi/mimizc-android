@@ -179,4 +179,31 @@ class ImeCompatibilityTest {
         assertEquals("", second.text.toString())
         assertEquals("にほん", first.text.toString())
     }
+
+    @Test
+    fun backspaceRemovesWholeCharactersAndPreservesNeighbours() {
+        val editor = EditText(RuntimeEnvironment.getApplication())
+        start(editor)
+        for (unit in listOf("あ", "Ａ", "A", "𠮷", "😀", "か\u3099", "e\u0301", "✈️", "👍🏽", "🇯🇵", "👩‍💻")) {
+            editor.setText("前${unit}後")
+            editor.setSelection(1 + unit.length)
+            tap("backspace")
+            assertEquals("after deleting $unit", "前後", editor.text.toString())
+        }
+        editor.setText("前😀い後")
+        editor.setSelection(1, 4)
+        tap("backspace")
+        assertEquals("前後", editor.text.toString())
+    }
+
+    @Test
+    fun passwordBackspacePreservesSurrogatePairs() {
+        val editor = EditText(RuntimeEnvironment.getApplication())
+        editor.inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD
+        start(editor)
+        editor.setText("a😀")
+        editor.setSelection(3)
+        tap("backspace")
+        assertEquals("a", editor.text.toString())
+    }
 }

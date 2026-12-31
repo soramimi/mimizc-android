@@ -385,7 +385,8 @@ class ZinnaImeService : InputMethodService() {
                 EditorDeletion.NONE -> Unit
                 // Committing empty text is what replaces a selection; deleting around it would not.
                 EditorDeletion.SELECTION -> ic.commitText("", 1)
-                EditorDeletion.PRECEDING_CHARACTER -> ic.deleteSurroundingText(1, 0)
+                EditorDeletion.PRECEDING_CHARACTER ->
+                    ic.deletePreviousCharacter(isPasswordField(currentInputEditorInfo?.inputType ?: 0))
             }
         }
         render(state)
