@@ -1,1 +1,1 @@
-Offline Japanese keyboard with mozc conversion, flick and qwerty
+Offline Japanese keyboard with mozc conversion, QWERTY layout

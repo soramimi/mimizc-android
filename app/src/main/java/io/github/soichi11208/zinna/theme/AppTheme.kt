@@ -46,9 +46,7 @@ fun ZinnaTheme(
     MaterialTheme(colorScheme = colors, content = content)
 }
 
-// The launcher icon's palette, so the pre-Android-12 fallback still looks like this app rather than
-// like an unstyled Compose sample. Kept in sync with scripts/gen_launcher_icon.py by hand — there
-// are five values and they change roughly never.
+// Fallback palette for systems without dynamic colors.
 private val ZinnaPink = Color(0xFFFA7C93)
 private val ZinnaDeepPink = Color(0xFFC62E63)
 private val ZinnaGold = Color(0xFFFFC64A)

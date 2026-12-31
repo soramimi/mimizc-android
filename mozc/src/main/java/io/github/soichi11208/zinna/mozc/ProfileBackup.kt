@@ -340,7 +340,7 @@ object ProfileBackup {
         val root = filesDir.canonicalFile
         // Legacy backups can include user-supplied keyboard definitions.
         val directory = target.relativeTo(root).path.substringBefore(File.separator)
-        if (directory == "layouts") return
+        if (directory == "layouts" || directory == "themes") return
         if (!target.path.startsWith(root.path + File.separator)) {
             Log.w(TAG, "skipping '$relative': lands outside the files directory")
             return

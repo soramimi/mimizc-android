@@ -186,10 +186,7 @@ class MozcSession(context: Context) {
             .build()
     )?.toState()
 
-    /**
-     * Ends any toggle-in-progress. Flick input still needs this: a same-key tap sequence is what
-     * mozc uses to cycle characters, and moving the caret must not be absorbed by that cycle.
-     */
+    /** Settle any pending toggle before sending a repeated key. */
     fun stopKeyToggling(): State? = sendSessionCommand(SessionCommand.CommandType.STOP_KEY_TOGGLING)
 
     fun close() {

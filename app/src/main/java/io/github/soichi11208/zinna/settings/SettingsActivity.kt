@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import io.github.soichi11208.zinna.keyboard.LayoutRepository
 import io.github.soichi11208.zinna.mozc.MozcEngine
 import io.github.soichi11208.zinna.mozc.ProfileBackup
 import io.github.soichi11208.zinna.mozc.UserDictionary
@@ -302,16 +301,9 @@ private enum class Pending { EXPORT, IMPORT }
 
 private const val BACKUP_MIME = "application/octet-stream"
 
-/**
- * Everything outside mozc's own profile that the user chose rather than typed: the settings, the
- * background image they picked, and any theme they dropped in by hand.
- */
 private val BACKUP_EXTRAS = ProfileBackup.Extras(
     preferences = listOf(ImeSettings.NAME),
-    directories = listOf(
-        ImeSettings.BACKGROUND_DIR,
-        LayoutRepository.THEMES_DIR,
-    ),
+    directories = listOf(ImeSettings.BACKGROUND_DIR),
 )
 
 /** Short enough not to be a chore, long enough that PBKDF2 has something to work with. */
@@ -343,7 +335,7 @@ private fun KeyboardCard() {
 }
 
 /**
- * Appearance controls that belong to this device rather than to a shareable theme file.
+ * Appearance controls for the system palette and background.
  *
  * The keyboard picks changes up the next time it opens — it lives in another process and only
  * re-reads settings when its input view starts.

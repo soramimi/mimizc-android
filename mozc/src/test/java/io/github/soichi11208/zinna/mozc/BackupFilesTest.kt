@@ -14,7 +14,7 @@ class BackupFilesTest {
     fun restoreSkipsRetiredOverridesAndKeepsBackground() {
         val root = temporary.root
         val data = byteArrayOf(1, 2, 3)
-        for (directory in listOf("layouts")) {
+        for (directory in listOf("layouts", "themes")) {
             ProfileBackup.restoreFile(root, "./$directory/custom.json", data)
             assertFalse(File(root, directory).exists())
         }

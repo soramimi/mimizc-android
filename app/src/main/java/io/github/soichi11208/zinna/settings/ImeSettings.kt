@@ -7,11 +7,6 @@ import java.io.File
 /**
  * User-tunable appearance settings.
  *
- * Separate from [io.github.soichi11208.zinna.theme.KeyboardTheme]: a theme is a shareable file describing a look,
- * while these are per-device choices layered on top of whichever theme is active. Pure black is
- * about this screen's panel, and a background photo belongs to this user — neither travels with a
- * theme someone hands you.
- *
  * Backed by SharedPreferences rather than DataStore because the IME reads them synchronously while
  * building its input view, on a path where suspending would mean rendering the keyboard twice.
  */

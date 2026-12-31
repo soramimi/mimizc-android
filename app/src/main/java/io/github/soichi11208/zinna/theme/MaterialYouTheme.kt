@@ -12,14 +12,8 @@ import androidx.core.content.ContextCompat
  * (`android.R.color.system_*`), so no library is needed — just read the tones and assign them to
  * roles. Below API 31 those resources do not exist and there is nothing to derive from, so the
  * bundled static themes stand in.
- *
- * Role assignment follows Gboard's Material You look: character keys sit near the surface, the
- * function columns take an accent tint so the two columns read as a frame, and the flick guide
- * uses a saturated accent so it stays legible over either.
  */
 object MaterialYouTheme {
-
-    const val ID = "material_you"
 
     val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -38,31 +32,21 @@ object MaterialYouTheme {
 
         return if (dark) {
             KeyboardTheme(
-                id = ID,
-                label = "Material You",
                 backgroundColor = color(android.R.color.system_neutral1_900),
                 keyColor = color(android.R.color.system_neutral2_800),
                 keyPressedColor = color(android.R.color.system_accent2_700),
                 modifierKeyColor = color(android.R.color.system_neutral1_800),
                 labelColor = color(android.R.color.system_neutral1_50),
-                flickGuideColor = color(android.R.color.system_accent1_600),
-                flickGuideLabelColor = color(android.R.color.system_accent1_100),
-                flickGuideSelectedLabelColor = color(android.R.color.system_neutral1_50),
                 candidateBackgroundColor = color(android.R.color.system_neutral1_900),
                 candidateTextColor = color(android.R.color.system_neutral1_50),
             )
         } else {
             KeyboardTheme(
-                id = ID,
-                label = "Material You",
                 backgroundColor = color(android.R.color.system_accent2_100),
                 keyColor = color(android.R.color.system_neutral1_50),
                 keyPressedColor = color(android.R.color.system_accent2_200),
                 modifierKeyColor = color(android.R.color.system_accent2_200),
                 labelColor = color(android.R.color.system_neutral1_900),
-                flickGuideColor = color(android.R.color.system_accent1_600),
-                flickGuideLabelColor = color(android.R.color.system_accent1_100),
-                flickGuideSelectedLabelColor = color(android.R.color.system_neutral1_50),
                 candidateBackgroundColor = color(android.R.color.system_accent2_100),
                 candidateTextColor = color(android.R.color.system_neutral1_900),
             )

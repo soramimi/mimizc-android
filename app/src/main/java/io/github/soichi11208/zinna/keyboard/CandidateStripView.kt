@@ -30,10 +30,7 @@ class CandidateStripView(context: Context) : FrameLayout(context) {
         fun onCandidateSelected(candidate: MozcSession.Candidate)
     }
 
-    /**
-     * Something to offer when there is nothing to convert — the clipboard, undo, a clipping to
-     * paste. The strip only draws these; what they mean is the input method's business.
-     */
+    /** An idle action displayed in place of conversion candidates. */
     class Action(
         val label: String,
         /** Drawable to sit before the label, or 0 for none. */

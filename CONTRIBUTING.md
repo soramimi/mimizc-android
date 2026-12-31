@@ -38,8 +38,7 @@ git -C third_party/mozc diff -- <触ったファイル> > patches/00NN-メッセ
 学習履歴・ユーザー辞書は Android Keystore の鍵で暗号化して保存しています
 (`patches/0002` と `SecureStore`)。ここを迂回する保存経路を足さない。
 
-クリップボード履歴だけはあえてディスクに書いていませんスワードマネージャが
-パスワードを置く場所であり、このキーボードで打たれたものですらないため。
+クリップボードの内容は収集しません。
 
 ## テスト
 
@@ -56,8 +55,7 @@ git -C third_party/mozc diff -- <触ったファイル> > patches/00NN-メッセ
 ## コードのスタイル
 
 - 周囲のコードに合わせてください。コメントの密度も含めて。
-- 生成物 (`app/src/main/assets/layouts/*.json`、アイコン) は手で編集せず、
-  `scripts/` の生成スクリプトを直して再生成。
+- 同梱配列の変更は `scripts/gen_qwerty_layout.py` に反映し、JSON を再生成してください。
 
 ## コミットと PR
 

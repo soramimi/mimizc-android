@@ -1,10 +1,6 @@
 package io.github.soichi11208.zinna.ime
 
-import android.content.Context
-import android.content.ClipboardManager
 import android.inputmethodservice.InputMethodService
-import android.os.Handler
-import android.os.Looper
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.UnderlineSpan
@@ -32,15 +28,13 @@ import io.github.soichi11208.zinna.theme.KeyboardTheme
 import io.github.soichi11208.zinna.theme.MaterialYouTheme
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.Context as MozcContext
 import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.KeyEvent
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 /**
  * The input method itself.
  *
  * Responsibilities are kept narrow on purpose: translate [KeyOutput]s into mozc calls, and push
  * mozc's resulting [MozcSession.State] into the editor and the candidate strip. Key geometry
- * lives in [QwertyKeyboardView], conversion lives in mozc, and layout/theme data lives in
+ * lives in [QwertyKeyboardView], conversion lives in mozc, and layout data lives in
  * [LayoutRepository].
  */
 class ZinnaImeService : InputMethodService() {
@@ -62,27 +56,6 @@ class ZinnaImeService : InputMethodService() {
 
     /** [ImeSettings.revision] the current input view was built from. */
     private var builtFromRevision = Int.MIN_VALUE
-
-    private val clipboard = ClipboardHistory()
-    private var clipboardManager: ClipboardManager? = null
-    private enum class StripContent { IDLE_ACTIONS, CANDIDATES, CLIPBOARD }
-    private var stripContent = StripContent.IDLE_ACTIONS
-    private val clipboardUiHandler = Handler(Looper.getMainLooper())
-    private val clipboardPoller = Executors.newSingleThreadScheduledExecutor()
-    private var clipboardPollingActive = false
-    private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
-        if (clipboard.record(clipboardManager)) refreshClipboardDisplay()
-    }
-
-    private fun refreshClipboardDisplay() {
-        // Composition can still exist while the strip shows actions or clipboard history.
-        // Refresh what is actually displayed, even if the input window is temporarily hidden.
-        when (stripContent) {
-            StripContent.CLIPBOARD -> showClipboard()
-            StripContent.IDLE_ACTIONS -> showIdleActions()
-            StripContent.CANDIDATES -> Unit
-        }
-    }
 
     /** The table key the previous keystroke sent, for [endTogglingIfRepeat]. */
     private var lastTableKey: String? = null
@@ -120,18 +93,6 @@ class ZinnaImeService : InputMethodService() {
         repository = LayoutRepository(this)
         settings = ImeSettings(this)
         session = MozcSession(this)
-        clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboardManager?.addPrimaryClipChangedListener(clipboardListener)
-        clipboardPollingActive = true
-        val manager = clipboardManager
-        // Capture while the keyboard is hidden too. Clipboard IPC runs off the UI thread so
-        // missing notifications or a slow clipboard service cannot delay keystrokes.
-        clipboardPoller.scheduleWithFixedDelay({
-            val text = ClipboardHistory.readText(manager)
-            if (text != null) clipboardUiHandler.post {
-                if (clipboardPollingActive && clipboard.add(text)) refreshClipboardDisplay()
-            }
-        }, 0, 250, TimeUnit.MILLISECONDS)
         if (!session.isAvailable) {
             // Without the native engine there is nothing useful to do; the keyboard still renders
             // so the user can switch away rather than being stuck with a dead input field.
@@ -213,22 +174,14 @@ class ZinnaImeService : InputMethodService() {
         )
 
         candidateView = candidates
-        stripContent = StripContent.IDLE_ACTIONS
         keyboardView = keyboard
         builtFromRevision = settings.revision
         loaded?.let { session.applyInputStyle(it.inputStyle) }
         return root
     }
 
-    /**
-     * Material You unless the user has dropped a theme file in.
-     *
-     * A user override wins because they asked for it explicitly; otherwise we follow the system
-     * palette, which also means the keyboard tracks light/dark without a setting.
-     */
     private fun resolveTheme(): KeyboardTheme {
-        val base = repository.loadTheme(MaterialYouTheme.ID)
-            ?: MaterialYouTheme.create(this, forceDark = settings.pureBlack)
+        val base = MaterialYouTheme.create(this, forceDark = settings.pureBlack)
         val sized = base.copy(keyHeightDp = base.keyHeightDp * settings.keyHeightScale)
         return if (settings.pureBlack) sized.asPureBlack() else sized
     }
@@ -244,8 +197,6 @@ class ZinnaImeService : InputMethodService() {
         lastTableKey = null
         clientContextValid = false
         isComposing = false
-        // Also capture the current clip in case it changed while this service was not running.
-        clipboard.record(clipboardManager)
         showIdleActions()
     }
 
@@ -295,15 +246,9 @@ class ZinnaImeService : InputMethodService() {
         currentInputConnection?.finishComposingText()
         lastTableKey = null
         candidateView?.clear()
-        stripContent = StripContent.IDLE_ACTIONS
     }
 
     override fun onDestroy() {
-        clipboardPollingActive = false
-        clipboardPoller.shutdownNow()
-        clipboardUiHandler.removeCallbacksAndMessages(null)
-        clipboardManager?.removePrimaryClipChangedListener(clipboardListener)
-        clipboardManager = null
         session.close()
         super.onDestroy()
     }
@@ -592,7 +537,6 @@ class ZinnaImeService : InputMethodService() {
             candidateView?.expanded = false
             showIdleActions()
         } else {
-            stripContent = StripContent.CANDIDATES
             candidateView?.setCandidates(state.candidates, state.focusedCandidateIndex)
         }
     }
@@ -638,64 +582,18 @@ class ZinnaImeService : InputMethodService() {
         showIdleActions()
     }
 
-    /**
-     * What the strip shows when there is nothing to convert.
-     *
-     * Undo, and a way into the clipboard — the two things Gboard puts there, and the two that are
-     * otherwise unreachable without leaving the keyboard.
-     */
     private fun showIdleActions() {
-        stripContent = StripContent.IDLE_ACTIONS
-        val view = candidateView ?: return
-        val actions = mutableListOf<CandidateStripView.Action>()
-        if (clipboard.items().isNotEmpty()) {
-            actions += CandidateStripView.Action(CLIPBOARD_LABEL, R.drawable.ic_clipboard) { showClipboard() }
-        }
-        actions += CandidateStripView.Action(UNDO_LABEL, R.drawable.ic_undo) { handleUndo() }
-        view.setActions(actions)
-    }
-
-    /**
-     * Swaps the strip over to the stored clippings, each one pasting itself.
-     *
-     * Labels are cut down to a chip's worth of text; the whole clipping is still what gets pasted.
-     */
-    private fun showClipboard() {
-        val view = candidateView ?: return
-        // Opening history must show the current clip even if its change callback is still queued.
-        clipboard.record(clipboardManager)
-        stripContent = StripContent.CLIPBOARD
-        val actions = mutableListOf<CandidateStripView.Action>()
-        actions += CandidateStripView.Action(BACK_LABEL) { showIdleActions() }
-        for (text in clipboard.items()) {
-            actions += CandidateStripView.Action(chipLabel(text)) {
-                if (isComposing) render(session.submit())
-                currentInputConnection?.commitText(text, 1)
-                showIdleActions()
-            }
-        }
-        view.setActions(actions)
-    }
-
-    private fun chipLabel(text: String): String {
-        val flattened = text.replace(Regex("\\s+"), " ").trim()
-        return if (flattened.length <= CLIP_LABEL_LIMIT) flattened
-        else flattened.take(CLIP_LABEL_LIMIT) + "…"
+        val undo = CandidateStripView.Action(UNDO_LABEL, R.drawable.ic_undo) { handleUndo() }
+        candidateView?.setActions(listOf(undo))
     }
 
     companion object {
         private const val TAG = "ZinnaImeService"
 
-
         /** U+3000 IDEOGRAPHIC SPACE, what a Japanese input mode types for the space key. */
         private const val FULL_WIDTH_SPACE = "　"
 
-        private const val CLIPBOARD_LABEL = "クリップボード"
         private const val UNDO_LABEL = "元に戻す"
-        private const val BACK_LABEL = "✕"
-
-        /** How much of a clipping fits on a chip before it stops being readable. */
-        private const val CLIP_LABEL_LIMIT = 24
 
         /**
          * How much text to the left mozc is given. It only takes the last connective token out of
