@@ -69,10 +69,7 @@ class SettingsActivity : ComponentActivity() {
 @Composable
 private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val repository = remember { LayoutRepository(context) }
     val engineStatus = remember { describeEngine(context) }
-    val layouts = remember { repository.availableLayoutIds() }
-    val themes = remember { repository.availableThemeIds() }
 
     Column(
         modifier = modifier
@@ -85,8 +82,6 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
 
         InfoCard(title = "変換エンジン", body = engineStatus)
         InfoCard(title = "追加辞書", body = describeDictionaries(context))
-        InfoCard(title = "配列", body = layouts.joinToString(", ").ifEmpty { "(なし)" })
-        InfoCard(title = "テーマ", body = themes.joinToString(", ").ifEmpty { "(なし)" })
 
         UserDictionaryCard()
 
