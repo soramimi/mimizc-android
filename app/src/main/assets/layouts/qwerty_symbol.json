@@ -20,55 +20,55 @@
     },
     {
       "keys": [
-        {"id": "u0040", "label": "@", "action": {"type": "symbol", "text": "@"}},
+        {"id": "u0021", "label": "!", "action": {"type": "symbol", "text": "!"}},
+        {"id": "u0022", "label": "\"", "action": {"type": "symbol", "text": "\""}},
         {"id": "u0023", "label": "#", "action": {"type": "symbol", "text": "#"}},
         {"id": "u0024", "label": "$", "action": {"type": "symbol", "text": "$"}},
-        {"id": "u005f", "label": "_", "action": {"type": "symbol", "text": "_"}},
+        {"id": "u0025", "label": "%", "action": {"type": "symbol", "text": "%"}},
         {"id": "u0026", "label": "&", "action": {"type": "symbol", "text": "&"}},
-        {"id": "u002d", "label": "-", "action": {"type": "symbol", "text": "-"}},
-        {"id": "u002b", "label": "+", "action": {"type": "symbol", "text": "+"}},
+        {"id": "u0027", "label": "'", "action": {"type": "symbol", "text": "'"}},
         {"id": "u0028", "label": "(", "action": {"type": "symbol", "text": "("}},
         {"id": "u0029", "label": ")", "action": {"type": "symbol", "text": ")"}},
-        {"id": "u002f", "label": "/", "action": {"type": "symbol", "text": "/"}}
+        {"id": "u007e", "label": "~", "action": {"type": "symbol", "text": "~"}}
       ]
     },
     {
       "keys": [
-        {"id": "u300c", "label": "「", "action": {"type": "symbol", "text": "「"}},
-        {"id": "u300d", "label": "」", "action": {"type": "symbol", "text": "」"}},
-        {"id": "u300e", "label": "『", "action": {"type": "symbol", "text": "『"}},
-        {"id": "u300f", "label": "』", "action": {"type": "symbol", "text": "』"}},
-        {"id": "u30fc", "label": "ー", "action": {"type": "symbol", "text": "ー"}},
-        {"id": "u301c", "label": "〜", "action": {"type": "symbol", "text": "〜"}},
-        {"id": "u2026", "label": "…", "action": {"type": "symbol", "text": "…"}},
-        {"id": "u30fb", "label": "・", "action": {"type": "symbol", "text": "・"}},
-        {"id": "uff1f", "label": "？", "action": {"type": "symbol", "text": "？"}},
-        {"id": "u00b6", "label": "¶", "action": {"type": "symbol", "text": "¶"}}
-      ]
-    },
-    {
-      "keys": [
-        {"id": "to_symbol2", "label": "2/2", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}, "weight": 1.35, "style": "MODIFIER"},
-        {"id": "u002a", "label": "*", "action": {"type": "symbol", "text": "*"}},
-        {"id": "u0022", "label": "\"", "action": {"type": "symbol", "text": "\""}},
-        {"id": "u0027", "label": "'", "action": {"type": "symbol", "text": "'"}},
-        {"id": "u003a", "label": ":", "action": {"type": "symbol", "text": ":"}},
-        {"id": "u003b", "label": ";", "action": {"type": "symbol", "text": ";"}},
-        {"id": "u0021", "label": "!", "action": {"type": "symbol", "text": "!"}},
         {"id": "u003f", "label": "?", "action": {"type": "symbol", "text": "?"}},
-        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.65, "repeatable": true, "style": "MODIFIER"}
+        {"id": "u002d", "label": "-", "action": {"type": "symbol", "text": "-"}},
+        {"id": "u002b", "label": "+", "action": {"type": "symbol", "text": "+"}},
+        {"id": "u002a", "label": "*", "action": {"type": "symbol", "text": "*"}},
+        {"id": "u003d", "label": "=", "action": {"type": "symbol", "text": "="}},
+        {"id": "u005e", "label": "^", "action": {"type": "symbol", "text": "^"}},
+        {"id": "u0060", "label": "`", "action": {"type": "symbol", "text": "`"}},
+        {"id": "u005b", "label": "[", "action": {"type": "symbol", "text": "["}},
+        {"id": "u005d", "label": "]", "action": {"type": "symbol", "text": "]"}},
+        {"id": "u005f", "label": "_", "action": {"type": "symbol", "text": "_"}}
+      ]
+    },
+    {
+      "keys": [
+        {"id": "u003b", "label": ";", "action": {"type": "symbol", "text": ";"}},
+        {"id": "u003a", "label": ":", "action": {"type": "symbol", "text": ":"}},
+        {"id": "u002f", "label": "/", "action": {"type": "symbol", "text": "/"}},
+        {"id": "u007c", "label": "|", "action": {"type": "symbol", "text": "|"}},
+        {"id": "u005c", "label": "\\", "action": {"type": "symbol", "text": "\\"}},
+        {"id": "u003c", "label": "<", "action": {"type": "symbol", "text": "<"}},
+        {"id": "u003e", "label": ">", "action": {"type": "symbol", "text": ">"}},
+        {"id": "u007b", "label": "{", "action": {"type": "symbol", "text": "{"}},
+        {"id": "u007d", "label": "}", "action": {"type": "symbol", "text": "}"}},
+        {"id": "u0040", "label": "@", "action": {"type": "symbol", "text": "@"}}
       ]
     },
     {
       "weight": 1.06,
       "keys": [
         {"id": "to_kana", "label": "かな", "action": {"type": "layout", "layoutId": "qwerty_kana"}, "weight": 1.2, "style": "MODIFIER"},
-        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.1, "style": "MODIFIER"},
-        {"id": "u002c", "label": ",", "action": {"type": "symbol", "text": ","}},
-        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
-        {"id": "space", "label": "space", "action": {"type": "space"}, "weight": 2.3, "repeatable": true},
-        {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
-        {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
+        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.2, "style": "MODIFIER"},
+        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 1.2, "repeatable": true, "style": "MODIFIER"},
+        {"id": "to_symbol2", "label": "2/2", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}, "weight": 2.8, "style": "MODIFIER"},
+        {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 1.2, "repeatable": true, "style": "MODIFIER"},
+        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.2, "repeatable": true, "style": "MODIFIER"},
         {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 1.6, "style": "ACTION"}
       ]
     }
