@@ -55,7 +55,7 @@ git -C third_party/mozc diff -- <触ったファイル> > patches/00NN-メッセ
 ## コードのスタイル
 
 - 周囲のコードに合わせてください。コメントの密度も含めて。
-- 同梱配列の変更は `scripts/gen_qwerty_layout.py` に反映し、JSON を再生成してください。
+- 配列は `app/src/main/assets/layouts/qwerty_*.json` を直接編集し、`make check` で検証してください。
 
 ## コミットと PR
 
