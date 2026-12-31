@@ -1,6 +1,6 @@
 # Phase 0　Zinna-IME の構造と QWERTY 専用化の設計
 
-現在の編集元は `app/src/main/assets/layouts/qwerty_*.json`。Phase 4 で生成スクリプトを廃止した。以下の上流調査で説明する生成手順は旧版のもの。
+現在の[配列の編集元](layout.md)は `app/src/main/assets/layouts/qwerty_*.json`。Phase 4 で生成スクリプトを廃止した。以下の上流調査で説明する生成手順は旧版のもの。
 
 調査開始時の mimizc-android は `c832ec3810937cd5feb91ef10e758dbd44729765`。追跡ファイルは [PLAN.md](../PLAN.md) のみで、作業ツリーに変更はなかった。対象と上流のチェックアウト、作業ルートに適用される AGENTS.md は見つからなかった。以下は別途取得した上流の調査結果であり、調査後に取り込んだ実装との差分は [Phase 2 の記録](phase2.md) と [Phase 3 の記録](phase3.md) に示す。
 
