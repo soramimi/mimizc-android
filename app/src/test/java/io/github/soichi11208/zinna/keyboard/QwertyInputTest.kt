@@ -57,4 +57,47 @@ class QwertyInputTest {
         assertEquals(KeyAction.Input("M"), locked.applyTo(letter).action)
         assertEquals(letter, locked.toggle().applyTo(letter))
     }
+
+    @Test
+    fun overlappingThumbsCommitInOrderAndIgnoreOldRelease() {
+        val press = KeyPress()
+        val letters = keys(QwertyPlane.KANA)
+        val first = letters.single { it.faceLabel == "k" }
+        val second = letters.single { it.faceLabel == "a" }
+        assertEquals(null, press.start(4, first))
+        assertEquals(first.center, press.finish())
+        assertEquals(null, press.start(7, second))
+        assertFalse(press.owns(4))
+        assertTrue(press.owns(7))
+        assertEquals(second.center, press.finish())
+        assertEquals(null, press.finish())
+    }
+
+    @Test
+    fun repeatedBackspaceEmitsOnPressWithNoExtraDeleteOnRelease() {
+        val press = KeyPress()
+        for (plane in QwertyPlane.entries) {
+            val delete = keys(plane).single { it.center.action == KeyAction.Backspace }
+            assertEquals(delete.center, press.start(0, delete))
+            assertEquals(null, press.finish())
+            assertFalse(press.owns(0))
+        }
+    }
+
+    @Test
+    fun cancelledSymbolIsDiscardedAndRepeatedTapsAreIndependent() {
+        val press = KeyPress()
+        for (plane in listOf(QwertyPlane.SYMBOL, QwertyPlane.SYMBOL2)) {
+            for (key in keys(plane).filter { it.center.action is KeyAction.InsertSymbol }) {
+                assertEquals(null, press.start(0, key))
+                press.cancel()
+                assertFalse(press.owns(0))
+                assertEquals(null, press.finish())
+                repeat(2) {
+                    assertEquals(null, press.start(0, key))
+                    assertEquals(key.center, press.finish())
+                }
+            }
+        }
+    }
 }

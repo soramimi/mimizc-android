@@ -49,7 +49,12 @@ class MozcSession(context: Context) {
         val hasComposition: Boolean get() = preedit.isNotEmpty()
     }
 
-    data class Candidate(val id: Int, val text: String)
+    data class Candidate(val id: Int, val text: String) {
+        internal fun submitCommand(): SessionCommand = SessionCommand.newBuilder()
+            .setType(SessionCommand.CommandType.SUBMIT_CANDIDATE)
+            .setId(id)
+            .build()
+    }
 
     private companion object {
         const val MAX_PREDICTIONS = 3
@@ -172,19 +177,8 @@ class MozcSession(context: Context) {
     /** Backspace on an empty composition is the editor's problem, not mozc's. */
     fun undoOrRewind(): State? = sendSessionCommand(SessionCommand.CommandType.UNDO_OR_REWIND)
 
-    fun selectCandidate(candidateId: Int): State? = engine?.sendCommand(
-        SessionCommand.newBuilder()
-            .setType(SessionCommand.CommandType.SUBMIT_CANDIDATE)
-            .setId(candidateId)
-            .build()
-    )?.toState()
-
-    fun highlightCandidate(candidateId: Int): State? = engine?.sendCommand(
-        SessionCommand.newBuilder()
-            .setType(SessionCommand.CommandType.HIGHLIGHT_CANDIDATE)
-            .setId(candidateId)
-            .build()
-    )?.toState()
+    fun selectCandidate(candidate: Candidate): State? =
+        engine?.sendCommand(candidate.submitCommand())?.toState()
 
     /** Settle any pending toggle before sending a repeated key. */
     fun stopKeyToggling(): State? = sendSessionCommand(SessionCommand.CommandType.STOP_KEY_TOGGLING)

@@ -572,7 +572,7 @@ class ZinnaImeService : InputMethodService() {
     private fun onCandidateSelected(candidate: MozcSession.Candidate) {
         candidateView?.expanded = false
         if (candidate.id >= 0) {
-            render(session.selectCandidate(candidate.id))
+            render(session.selectCandidate(candidate))
             return
         }
         session.revert()

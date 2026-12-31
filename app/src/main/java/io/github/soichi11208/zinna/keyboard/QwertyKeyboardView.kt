@@ -149,7 +149,7 @@ class QwertyKeyboardView @JvmOverloads constructor(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
-                if (press.pointerId == event.getPointerId(index)) {
+                if (press.owns(event.getPointerId(index))) {
                     cancelRepeat()
                     press.finish()?.let(::emit)
                     invalidate()
@@ -166,12 +166,15 @@ class QwertyKeyboardView @JvmOverloads constructor(
     }
 
     private fun onPointerDown(pointerId: Int, x: Float, y: Float) {
-        if (placedKeys.none { it.bounds.contains(x, y) }) return
+        val before = placedKeys
+        val hit = before.firstOrNull { it.bounds.contains(x, y) } ?: return
         // Overlapping thumbs commit in press order. The previous key may switch planes.
         cancelRepeat()
         press.finish()?.let(::emit)
         invalidate()
-        val key = placedKeys.firstOrNull { it.bounds.contains(x, y) }?.spec ?: return
+        val key = if (before === placedKeys) hit.spec else {
+            placedKeys.firstOrNull { it.bounds.contains(x, y) }?.spec ?: return
+        }
         if (theme.hapticFeedback) performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
         press.start(pointerId, key)?.let {
             emit(it)

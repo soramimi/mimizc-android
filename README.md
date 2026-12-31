@@ -15,5 +15,6 @@ Android 向けのオープンソース日本語 IME [zinna-IME](https://github.c
 
 - [Arch Linux でのローカルビルド（Makefile）](docs/arch-linux.md)
 - [ビルド手順・検証結果](docs/phase2.md)
+- [Phase 3 の変更点と検証結果](docs/phase3.md)
 - [開発計画](PLAN.md)
 - [ライセンスと配布前の確認事項](docs/build.md#ライセンスと配布前の確認)

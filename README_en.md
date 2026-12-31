@@ -14,5 +14,6 @@ mimizc-android is based on [zinna-IME](https://github.com/soichi11208/Zinna-IME)
 
 - [Local builds on Arch Linux (Makefile)](docs/arch-linux.md)
 - [Build instructions and test results](docs/phase2.md)
+- [Phase 3 changes and test results (Japanese)](docs/phase3.md)
 - [Development plan](PLAN.md)
 - [Licensing and distribution considerations](docs/build.md#ライセンスと配布前の確認)

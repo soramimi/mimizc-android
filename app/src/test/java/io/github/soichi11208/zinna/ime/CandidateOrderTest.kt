@@ -1,5 +1,6 @@
 package io.github.soichi11208.zinna.ime
 
+import org.mozc.android.inputmethod.japanese.protobuf.ProtoCommands.SessionCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,6 +32,9 @@ class CandidateOrderTest {
             assertEquals((7 until 43).toList(), ordered.filter { it.id >= 7 }.map { it.id })
             assertEquals(listOf(0, 1, 2), ordered.filter { it.id < 7 }.map { it.id })
             assertEquals(7, ordered[focused].id)
+            val command = ordered[focused].submitCommand()
+            assertEquals(SessionCommand.CommandType.SUBMIT_CANDIDATE, command.type)
+            assertEquals(7, command.id)
             val (_, removedFocus) = byTier(
                 raw, focusedId = 5, preferPredictions = shortInput,
                 maxPredictions = 3, maxOtherCandidates = 36, tierOf = ::tier,
