@@ -16,7 +16,6 @@ class LayoutRepository(private val context: Context) {
         encodeDefaults = true
     }
 
-    private val layoutsDir = File(context.filesDir, LAYOUTS_DIR)
     private val themesDir = File(context.filesDir, THEMES_DIR)
 
     fun loadLayout(plane: QwertyPlane): KeyboardLayout? {
@@ -40,22 +39,10 @@ class LayoutRepository(private val context: Context) {
     fun availableThemeIds(): List<String> =
         (listOf(MaterialYouTheme.ID) + availableIds(THEMES_DIR, themesDir)).distinct()
 
-    fun saveLayout(layout: KeyboardLayout) {
-        layoutsDir.mkdirs()
-        File(layoutsDir, "${layout.id}.json")
-            .writeText(json.encodeToString(KeyboardLayout.serializer(), layout))
-    }
-
     fun saveTheme(theme: KeyboardTheme) {
         themesDir.mkdirs()
         File(themesDir, "${theme.id}.json")
             .writeText(json.encodeToString(KeyboardTheme.serializer(), theme))
-    }
-
-    /** Removes a user override, falling back to the bundled version if one exists. */
-    fun deleteOverride(directory: String, id: String): Boolean {
-        val dir = if (directory == LAYOUTS_DIR) layoutsDir else themesDir
-        return File(dir, "$id.json").delete()
     }
 
     private fun availableIds(assetDir: String, userDir: File): List<String> {
@@ -86,7 +73,7 @@ class LayoutRepository(private val context: Context) {
 
     companion object {
         private const val TAG = "LayoutRepository"
-        const val LAYOUTS_DIR = "layouts"
+        private const val LAYOUTS_DIR = "layouts"
         const val THEMES_DIR = "themes"
     }
 }

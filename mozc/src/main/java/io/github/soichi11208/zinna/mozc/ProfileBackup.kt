@@ -105,10 +105,7 @@ object ProfileBackup {
     /**
      * The app's own settings, which this module knows nothing about.
      *
-     * Passed in rather than hard-coded here so the names stay owned by the classes that define
-     * them — [io.github.soichi11208.zinna.settings.ImeSettings] and the layout repository live in the app module,
-     * which this one cannot see. Restoring needs no such list: it puts back whatever the archive
-     * turns out to contain.
+     * The application owns the names. Restore skips retired override directories.
      *
      * @param preferences names of SharedPreferences files.
      * @param directories paths under `filesDir`, copied whole.
@@ -339,8 +336,12 @@ object ProfileBackup {
             Log.w(TAG, "skipping suspicious path '$relative'")
             return
         }
-        val target = File(filesDir, relative)
-        if (!target.canonicalPath.startsWith(filesDir.canonicalPath + File.separator)) {
+        val target = File(filesDir, relative).canonicalFile
+        val root = filesDir.canonicalFile
+        // Legacy backups can include user-supplied keyboard definitions.
+        val directory = target.relativeTo(root).path.substringBefore(File.separator)
+        if (directory == "layouts") return
+        if (!target.path.startsWith(root.path + File.separator)) {
             Log.w(TAG, "skipping '$relative': lands outside the files directory")
             return
         }

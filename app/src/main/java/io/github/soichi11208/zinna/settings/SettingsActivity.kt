@@ -309,13 +309,12 @@ private const val BACKUP_MIME = "application/octet-stream"
 
 /**
  * Everything outside mozc's own profile that the user chose rather than typed: the settings, the
- * background image they picked, and any layout or theme they dropped in by hand.
+ * background image they picked, and any theme they dropped in by hand.
  */
 private val BACKUP_EXTRAS = ProfileBackup.Extras(
     preferences = listOf(ImeSettings.NAME),
     directories = listOf(
         ImeSettings.BACKGROUND_DIR,
-        LayoutRepository.LAYOUTS_DIR,
         LayoutRepository.THEMES_DIR,
     ),
 )
