@@ -4,6 +4,7 @@
   "inputStyle": "QWERTY_HALFWIDTH_ASCII",
   "rows": [
     {
+      "weight": 0.86,
       "keys": [
         {"id": "digit_1", "label": "1", "action": {"type": "symbol", "text": "1"}},
         {"id": "digit_2", "label": "2", "action": {"type": "symbol", "text": "2"}},
@@ -33,7 +34,21 @@
     },
     {
       "keys": [
-        {"id": "to_symbol2", "label": "=\\<", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}, "weight": 1.5, "style": "MODIFIER"},
+        {"id": "u300c", "label": "「", "action": {"type": "symbol", "text": "「"}},
+        {"id": "u300d", "label": "」", "action": {"type": "symbol", "text": "」"}},
+        {"id": "u300e", "label": "『", "action": {"type": "symbol", "text": "『"}},
+        {"id": "u300f", "label": "』", "action": {"type": "symbol", "text": "』"}},
+        {"id": "u30fc", "label": "ー", "action": {"type": "symbol", "text": "ー"}},
+        {"id": "u301c", "label": "〜", "action": {"type": "symbol", "text": "〜"}},
+        {"id": "u2026", "label": "…", "action": {"type": "symbol", "text": "…"}},
+        {"id": "u30fb", "label": "・", "action": {"type": "symbol", "text": "・"}},
+        {"id": "uff1f", "label": "？", "action": {"type": "symbol", "text": "？"}},
+        {"id": "u00b6", "label": "¶", "action": {"type": "symbol", "text": "¶"}}
+      ]
+    },
+    {
+      "keys": [
+        {"id": "to_symbol2", "label": "2/2", "action": {"type": "layout", "layoutId": "qwerty_symbol2"}, "weight": 1.35, "style": "MODIFIER"},
         {"id": "u002a", "label": "*", "action": {"type": "symbol", "text": "*"}},
         {"id": "u0022", "label": "\"", "action": {"type": "symbol", "text": "\""}},
         {"id": "u0027", "label": "'", "action": {"type": "symbol", "text": "'"}},
@@ -41,16 +56,20 @@
         {"id": "u003b", "label": ";", "action": {"type": "symbol", "text": ";"}},
         {"id": "u0021", "label": "!", "action": {"type": "symbol", "text": "!"}},
         {"id": "u003f", "label": "?", "action": {"type": "symbol", "text": "?"}},
-        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.5, "repeatable": true, "style": "MODIFIER"}
+        {"id": "backspace", "label": "⌫", "action": {"type": "backspace"}, "weight": 1.65, "repeatable": true, "style": "MODIFIER"}
       ]
     },
     {
+      "weight": 1.06,
       "keys": [
-        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.5, "style": "MODIFIER"},
+        {"id": "to_kana", "label": "かな", "action": {"type": "layout", "layoutId": "qwerty_kana"}, "weight": 1.2, "style": "MODIFIER"},
+        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.1, "style": "MODIFIER"},
         {"id": "u002c", "label": ",", "action": {"type": "symbol", "text": ","}},
-        {"id": "space", "label": "␣", "action": {"type": "space"}, "weight": 4.5, "repeatable": true},
+        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
+        {"id": "space", "label": "space", "action": {"type": "space"}, "weight": 2.3, "repeatable": true},
+        {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
         {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
-        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 2.0, "style": "ACTION"}
+        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 1.6, "style": "ACTION"}
       ]
     }
   ]

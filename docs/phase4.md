@@ -1,6 +1,6 @@
 # Phase 4　配列定義・描画・入力の検証
 
-[編集方法](layout.md) と [実験用の差分](layout-example.patch) を追加した。標準版は引き続き日本語、英数字、記号 1、記号 2 の各 4 行で、数字列とカーソルキーの常設は Phase 5 で検討する。
+[編集方法](layout.md) と [実験用の差分](https://github.com/soramimi/mimizc-android/blob/5a7e5ef/docs/layout-example.patch) を追加した。標準版は引き続き日本語、英数字、記号 1、記号 2 の各 4 行で、数字列とカーソルキーの常設は Phase 5 で検討する。
 
 ## 変更の範囲
 

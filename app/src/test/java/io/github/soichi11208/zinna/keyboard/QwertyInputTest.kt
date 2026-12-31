@@ -101,4 +101,22 @@ class QwertyInputTest {
             }
         }
     }
+
+    @Test
+    fun digitsAndEditingKeysStayInPlaceAcrossPlanes() {
+        for (plane in QwertyPlane.entries) {
+            val rows = plane.decode(File("src/main/assets/layouts/${plane.id}.json").readText()).rows
+            assertEquals(5, rows.size)
+            assertEquals("1234567890".map { KeyAction.InsertSymbol(it.toString()) },
+                rows.first().keys.map { it.action })
+            val bottom = rows.last().keys
+            assertEquals(KeyAction.CursorLeft, bottom[3].action)
+            assertEquals(KeyAction.CursorRight, bottom[5].action)
+            assertTrue(bottom[3].repeatable && bottom[5].repeatable)
+            assertEquals(KeyAction.Enter, bottom.last().action)
+            assertEquals(KeyAction.Backspace, rows[3].keys.last().action)
+            val center = if (plane == QwertyPlane.KANA) KeyAction.Convert else KeyAction.Space
+            assertEquals(center, bottom[4].action)
+        }
+    }
 }

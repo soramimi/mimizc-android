@@ -85,7 +85,7 @@ sealed interface KeyAction {
     @SerialName("space")
     data object Space : KeyAction
 
-    /** Convert the current composition, or handle Enter when idle. */
+    /** Convert the current composition, or insert a Japanese space when idle. */
     @Serializable
     @SerialName("convert")
     data object Convert : KeyAction

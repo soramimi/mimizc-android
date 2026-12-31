@@ -272,12 +272,9 @@ class ZinnaImeService : InputMethodService() {
 
             is KeyAction.Space -> handleSpace()
 
-            // With something composing, this converts; with nothing to convert it behaves as
-            // Enter. Inserting a space there would be the desktop behaviour and is not what a
-            // 確定 key on a phone should do.
             is KeyAction.Convert ->
                 if (isComposing) render(session.sendSpecialKey(KeyEvent.SpecialKey.SPACE))
-                else handleEnter()
+                else handleSpace()
 
             is KeyAction.Enter -> handleEnter()
 

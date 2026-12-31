@@ -63,11 +63,14 @@
     {
       "weight": 1.06,
       "keys": [
-        {"id": "to_ascii", "label": "英数", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.4, "style": "MODIFIER"},
+        {"id": "to_ascii", "label": "ABC", "action": {"type": "layout", "layoutId": "qwerty_ascii"}, "weight": 1.2, "style": "MODIFIER"},
+        {"id": "to_symbol", "label": "#+=", "action": {"type": "layout", "layoutId": "qwerty_symbol"}, "weight": 1.1, "style": "MODIFIER"},
         {"id": "u002c", "label": "、", "action": {"type": "input", "text": ","}},
-        {"id": "convert", "label": "空白", "action": {"type": "convert"}, "weight": 4.6, "repeatable": true},
+        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
+        {"id": "convert", "label": "空白", "action": {"type": "convert"}, "weight": 2.3},
+        {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
         {"id": "u002e", "label": "。", "action": {"type": "input", "text": "."}},
-        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 2.0, "style": "ACTION"}
+        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 1.6, "style": "ACTION"}
       ]
     }
   ]

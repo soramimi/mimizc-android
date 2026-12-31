@@ -4,10 +4,10 @@
 
 | ファイル | 入力方式 | 標準の切替先 |
 |---|---|---|
-| [qwerty_kana.json](../app/src/main/assets/layouts/qwerty_kana.json) | 日本語ローマ字 | 英数 |
+| [qwerty_kana.json](../app/src/main/assets/layouts/qwerty_kana.json) | 日本語ローマ字 | 英数、記号 1 |
 | [qwerty_ascii.json](../app/src/main/assets/layouts/qwerty_ascii.json) | 英数字 | かな、記号 1 |
-| [qwerty_symbol.json](../app/src/main/assets/layouts/qwerty_symbol.json) | 英数字、記号を直接挿入 | 英数、記号 2 |
-| [qwerty_symbol2.json](../app/src/main/assets/layouts/qwerty_symbol2.json) | 英数字、記号を直接挿入 | 英数、記号 1 |
+| [qwerty_symbol.json](../app/src/main/assets/layouts/qwerty_symbol.json) | 英数字、記号を直接挿入 | かな、英数、記号 2 |
+| [qwerty_symbol2.json](../app/src/main/assets/layouts/qwerty_symbol2.json) | 英数字、記号を直接挿入 | かな、英数、記号 1 |
 
 ## キーを読む
 
@@ -20,7 +20,7 @@
 - 面の `id` はファイル名から拡張子を除いた値。面の `label` と `inputStyle` を残す。日本語面は `QWERTY_HIRAGANA`、残りは `QWERTY_HALFWIDTH_ASCII`。
 - キーの `id` は面内で一意の空でない文字列。移動や表示変更でも維持する。別の面では同じ ID を利用できる。新しいキーには新しい ID を付ける。
 - `label` はキーの表示。文字や記号を使う。動作は `action` で決まる。Shift 中は `input` の表示と送信文字をそれぞれ大文字にする。
-- `style` は描画用の区分で、既定は `CHARACTER`。機能キーには `MODIFIER`、Enter には `ACTION` を使用。フラット表示では待機中の背景を描かない。
+- `style` は描画用の区分で、既定は `CHARACTER`。機能キーには `MODIFIER`、Enter には `ACTION` を使用。Enter と有効な Shift は青緑で強調する。
 - `repeatable` の既定は false。true なら押下直後に 1 回、400 ms 後から 70 ms ごとに出力し、離したときには出力しない。Shift と面切替には指定できない。
 
 | action.type | 引数と動作 |
@@ -29,7 +29,7 @@
 | symbol | 合成中の文字を確定し、`text` をそのまま挿入 |
 | layout | `layoutId` の面へ移動。Shift は解除 |
 | shift | 英数面でオフ → 1 文字 → ロック → オフ |
-| space / convert | space は空白処理。convert は合成中に変換し、待機中は Enter と同じ処理 |
+| space / convert | space は空白処理。convert は合成中に変換し、待機中は全角空白 |
 | backspace / enter / undo | 削除、確定または入力欄のアクション、元に戻す |
 | cursor_left / cursor_right | 合成中は Mozc へ左右キーを送り、それ以外は編集先へ方向キーを送る |
 
@@ -41,19 +41,11 @@
 
 ## 英数面を編集する例
 
-1. **数字列を追加**　記号 1 の `rows[0]` を行ごと英数面の `rows` の先頭に挿入する。行間にカンマを入れる。10 個の `symbol` キーで合計 10 になる。
-2. **幅を変更**　最下段の Enter の `weight` を 2.0 から 1.6 に変更する。幅変更だけなら Space を 3.4 から 3.8 に広げる。
-3. **カーソルを配置**　次の 3 キーで元の Space を置き換える。合計は 3.8。移動するときは `keys` 内で各オブジェクトを丸ごと移す。別の行へ移す場合は両方の行幅を調整する。
+全 4 面で 1 行目に数字、最下段にカーソルを置く。日本語と英数の 4 行目左端はそれぞれ Undo と Shift。日本語の空白キーは変換中だけ「変換」になる。
 
-```json
-[
-  {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.8, "repeatable": true, "style": "MODIFIER"},
-  {"id": "space", "label": "␣", "action": {"type": "space"}, "weight": 2.2, "repeatable": true},
-  {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.8, "repeatable": true, "style": "MODIFIER"}
-]
-```
-
-上の配列の中身だけを既存の `keys` に入れる。JSON にはコメントや末尾カンマを書けない。
+1. 数字列は 10 個の `symbol` キー。高さを変えるには先頭行の `weight`（0.86）を調整する。
+2. Enter を 1.6 から 1.8 に広げる場合は Space を 2.3 から 2.1 に縮める。
+3. 左右キーを Space の両側から句読点の外側へ移すには、`cursor_left` と `u002c`、`cursor_right` と `u002e` をそれぞれキーごと入れ替える。
 
 ## 確認方法
 
@@ -69,9 +61,9 @@ make install
 
 実装は [keyboard](../app/src/main/java/io/github/soichi11208/zinna/keyboard/) の KeyboardLayout.kt が型、QwertyPlane.kt が復号と検証、KeyPlacement.kt が矩形と当たり判定、QwertyKeyboardView.kt が描画とタッチ、ShiftState.kt が大文字化を担当する。KeyPress.kt は押下中のキーを保持し、Shift 以外のアクションは [ZinnaImeService.kt](../app/src/main/java/io/github/soichi11208/zinna/ime/ZinnaImeService.kt) が処理する。
 
-## 編集例をまとめて試す
+## カーソルの移動を試す
 
-上記 3 点をまとめた [実験用の差分](layout-example.patch) は、標準の英数面だけに適用できる。英数面の作業中の変更がない状態で実行する。
+上記 3 番目の移動を試す [実験用の差分](layout-example.patch) は、標準の英数面だけに適用できる。英数面の作業中の変更がない状態で実行する。
 
 ```sh
 git apply --check docs/layout-example.patch
@@ -79,7 +71,7 @@ git apply docs/layout-example.patch
 make check
 ```
 
-ビルド済みの APK を試したら、次の操作で元の 4 行に戻して再ビルドする。
+ビルド済みの APK を試したら、次の操作で元の配置に戻して再ビルドする。
 
 ```sh
 git apply -R docs/layout-example.patch

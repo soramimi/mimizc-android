@@ -1,39 +1,16 @@
-diff --git a/app/src/main/assets/layouts/qwerty_ascii.json b/app/src/main/assets/layouts/qwerty_ascii.json
-index af9bdf3..75f6def 100644
 --- a/app/src/main/assets/layouts/qwerty_ascii.json
 +++ b/app/src/main/assets/layouts/qwerty_ascii.json
-@@ -3,6 +3,20 @@
-   "label": "英数 (QWERTY)",
-   "inputStyle": "QWERTY_HALFWIDTH_ASCII",
-   "rows": [
-+    {
-+      "keys": [
-+        {"id": "digit_1", "label": "1", "action": {"type": "symbol", "text": "1"}},
-+        {"id": "digit_2", "label": "2", "action": {"type": "symbol", "text": "2"}},
-+        {"id": "digit_3", "label": "3", "action": {"type": "symbol", "text": "3"}},
-+        {"id": "digit_4", "label": "4", "action": {"type": "symbol", "text": "4"}},
-+        {"id": "digit_5", "label": "5", "action": {"type": "symbol", "text": "5"}},
-+        {"id": "digit_6", "label": "6", "action": {"type": "symbol", "text": "6"}},
-+        {"id": "digit_7", "label": "7", "action": {"type": "symbol", "text": "7"}},
-+        {"id": "digit_8", "label": "8", "action": {"type": "symbol", "text": "8"}},
-+        {"id": "digit_9", "label": "9", "action": {"type": "symbol", "text": "9"}},
-+        {"id": "digit_0", "label": "0", "action": {"type": "symbol", "text": "0"}}
-+      ]
-+    },
-     {
+@@ -65,11 +65,11 @@
        "keys": [
-         {"id": "letter_q", "label": "q", "action": {"type": "input", "text": "q"}},
-@@ -50,9 +64,11 @@
-         {"id": "to_symbol", "label": "?123", "action": {"type": "layout", "layoutId": "qwerty_symbol"}, "weight": 1.4, "style": "MODIFIER"},
          {"id": "to_kana", "label": "かな", "action": {"type": "layout", "layoutId": "qwerty_kana"}, "weight": 1.2, "style": "MODIFIER"},
+         {"id": "to_symbol", "label": "#+=", "action": {"type": "layout", "layoutId": "qwerty_symbol"}, "weight": 1.1, "style": "MODIFIER"},
++        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
          {"id": "u002c", "label": ",", "action": {"type": "symbol", "text": ","}},
--        {"id": "space", "label": "␣", "action": {"type": "space"}, "weight": 3.4, "repeatable": true},
-+        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.8, "repeatable": true, "style": "MODIFIER"},
-+        {"id": "space", "label": "␣", "action": {"type": "space"}, "weight": 2.2, "repeatable": true},
-+        {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.8, "repeatable": true, "style": "MODIFIER"},
-         {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
--        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 2.0, "style": "ACTION"}
-+        {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 1.6, "style": "ACTION"}
+-        {"id": "cursor_left", "label": "←", "action": {"type": "cursor_left"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
+         {"id": "space", "label": "space", "action": {"type": "space"}, "weight": 2.3, "repeatable": true},
++        {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
+         {"id": "cursor_right", "label": "→", "action": {"type": "cursor_right"}, "weight": 0.9, "repeatable": true, "style": "MODIFIER"},
+-        {"id": "u002e", "label": ".", "action": {"type": "symbol", "text": "."}},
+         {"id": "enter", "label": "↵", "action": {"type": "enter"}, "weight": 1.6, "style": "ACTION"}
        ]
      }
-   ]

@@ -42,10 +42,10 @@ class QwertyPlaneTest {
         fun targets(plane: QwertyPlane) = plane.decode(asset(plane)).rows
             .flatMap { it.keys }
             .mapNotNull { (it.action as? KeyAction.SwitchLayout)?.layoutId }.toSet()
-        assertEquals(setOf("qwerty_ascii"), targets(QwertyPlane.KANA))
+        assertEquals(setOf("qwerty_ascii", "qwerty_symbol"), targets(QwertyPlane.KANA))
         assertEquals(setOf("qwerty_kana", "qwerty_symbol"), targets(QwertyPlane.ASCII))
-        assertEquals(setOf("qwerty_ascii", "qwerty_symbol2"), targets(QwertyPlane.SYMBOL))
-        assertEquals(setOf("qwerty_ascii", "qwerty_symbol"), targets(QwertyPlane.SYMBOL2))
+        assertEquals(setOf("qwerty_kana", "qwerty_ascii", "qwerty_symbol2"), targets(QwertyPlane.SYMBOL))
+        assertEquals(setOf("qwerty_kana", "qwerty_ascii", "qwerty_symbol"), targets(QwertyPlane.SYMBOL2))
     }
 
     @Test

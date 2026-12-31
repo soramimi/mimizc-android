@@ -23,4 +23,4 @@ Android 向けのオープンソース日本語 IME [zinna-IME](https://github.c
 
 ## 配列の編集例
 
-英数面は [qwerty_ascii.json](app/src/main/assets/layouts/qwerty_ascii.json) を直接編集します。数字列は記号面の先頭行を `rows` の先頭にコピーし、キーの移動は `keys` 内でオブジェクトごと並べ替えます。Enter の幅を 2.0 から 1.6 に縮める場合は、同じ行の Space を 3.4 から 3.8 に広げると行幅を保てます。変更後は `make check` で検証します。
+英数面は [qwerty_ascii.json](app/src/main/assets/layouts/qwerty_ascii.json) を直接編集します。Enter を 1.6 から 1.8 に広げるには、同じ行の Space を 2.3 から 2.1 に縮めます。キーの移動は `keys` 内でオブジェクトごと並べ替え、追加時は面内で一意な ID を割り当てます。変更後は `make check` で検証します。
