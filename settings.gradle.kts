@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "zinna-ime"
+rootProject.name = "mimizc-android"
 
 include(":app")
 include(":mozc")

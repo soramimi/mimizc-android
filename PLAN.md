@@ -1,4 +1,4 @@
-# Android 向け QWERTY 専用日本語 IME 開発計画
+# mimizc-android（Android版Mimizc）開発計画
 
 ## 1. 目的
 
