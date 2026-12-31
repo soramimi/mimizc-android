@@ -1,7 +1,7 @@
 # Phase 1　無改造の Zinna-IME をビルドする
 
 実行結果と未検証項目は [Phase 1 の記録](phase1.md) を参照。
-目的は [調査時の上流](architecture.md) と同じ配列、Mozc パッチ、辞書で比較用 APK を作ること。以下は Linux x86_64、Bash 用。作業場所は **Zinna-IME のルート**。mimizc-android は現時点で計画と文書のみ。
+目的は [調査時の上流](architecture.md) と同じ配列、Mozc パッチ、辞書で比較用 APK を作ること。以下は Linux x86_64、Bash 用。作業場所は **Zinna-IME のルート**。Phase 2 以降の mimizc-android 自体のビルドは [専用化後の手順](phase2.md) を参照。
 
 ## Phase 0 で確認した範囲
 

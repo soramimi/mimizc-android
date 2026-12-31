@@ -1,3 +1,11 @@
+# mimizc
+
+Android 向けの QWERTY 専用日本語 IME です。[Phase 2 のビルド手順・検証結果](docs/phase2.md) を参照してください。
+
+以下は取り込み時の Zinna-IME の資料です。入力方式の説明、ビルド順、配布情報、寄付先は上流のものです。ライセンス表記の相違は [調査記録](docs/build.md#ライセンスと配布前の確認) にまとめています。
+
+---
+
 [English Version](README_en.md)
 
 # zinna-IME

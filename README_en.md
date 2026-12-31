@@ -1,3 +1,11 @@
+# mimizc
+
+A QWERTY-only Japanese IME for Android. See the [Phase 2 build and verification notes](docs/phase2.md) in Japanese.
+
+The original Zinna-IME documentation follows. Its input options, build order, distribution details and donation addresses refer to the upstream project. See the [license review](docs/build.md) for differences between the upstream notices and LICENSE.
+
+---
+
 [日本語版 (Japanese)](README.md)
 
 # zinna-IME
